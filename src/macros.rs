@@ -34,6 +34,20 @@ macro_rules! trace {
     ($($rest:tt)*) => { $crate::__event!(TRACE, [], $($rest)*) };
 }
 
+/// `context!(correlation_id = id)`: the records written inside it carry its fields.
+#[macro_export]
+macro_rules! context {
+    ($($($key:ident).+ = $value:expr),+ $(,)?) => {
+        $crate::_private::context_span($crate::_private::tracing::span!(
+            target: $crate::_private::CONTEXT,
+            // The highest level, so that no configured level turns it off.
+            $crate::_private::tracing::Level::ERROR,
+            "context",
+            $($($key).+ = $value,)+
+        ))
+    };
+}
+
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __event {

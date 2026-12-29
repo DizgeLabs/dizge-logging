@@ -6,6 +6,7 @@ use std::fmt::Debug;
 use jiff::Timestamp;
 use serde_json::{Map, Number, Value, json};
 use tracing::field::{Field, Visit};
+use tracing::span::Attributes;
 use tracing::{Event, Level};
 
 use crate::event::is_event_name;
@@ -13,9 +14,19 @@ use crate::exception::Exception;
 use crate::{LogLevel, LoggingConfig};
 
 #[derive(Default)]
-struct Fields(Map<String, Value>);
+pub(crate) struct Fields(Map<String, Value>);
 
 impl Fields {
+    pub(crate) fn of_span(attributes: &Attributes<'_>) -> Self {
+        let mut fields = Self::default();
+        attributes.record(&mut fields);
+        fields
+    }
+
+    pub(crate) fn extend(&mut self, other: &Self) {
+        self.0.extend(other.0.clone());
+    }
+
     fn insert(&mut self, field: &Field, value: impl Into<Value>) {
         self.0.insert(field.name().into(), value.into());
     }
@@ -86,8 +97,12 @@ pub(crate) fn identity_of(config: &LoggingConfig) -> Map<String, Value> {
     identity
 }
 
-pub(crate) fn record_of(event: &Event<'_>, identity: &Map<String, Value>) -> Value {
-    let mut fields = Fields::default();
+pub(crate) fn record_of(
+    event: &Event<'_>,
+    context: Fields,
+    identity: &Map<String, Value>,
+) -> Value {
+    let mut fields = context;
     event.record(&mut fields);
     let mut record = fields.0;
     record.entry("message").or_insert(json!(""));

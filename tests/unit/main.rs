@@ -1,6 +1,7 @@
 //! Tests without I/O.
 
 mod common;
+mod context;
 mod event;
 mod exception;
 mod level;
