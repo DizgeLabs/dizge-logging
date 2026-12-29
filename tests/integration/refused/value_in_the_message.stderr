@@ -1,0 +1,7 @@
+error[E0080]: evaluation panicked: a message carries no values: write them as fields
+ --> tests/integration/refused/value_in_the_message.rs:3:5
+  |
+3 |     dizge_logging::info!("media.image.resized", image.id = id, "Image resized: {id}");
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `main::MESSAGE` failed here
+  |
+  = note: this error originates in the macro `$crate::__event` which comes from the expansion of the macro `dizge_logging::info` (in Nightly builds, run with -Z macro-backtrace for more info)

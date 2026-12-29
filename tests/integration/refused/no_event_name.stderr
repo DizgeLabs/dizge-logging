@@ -1,0 +1,11 @@
+error: no rules expected `image`
+ --> tests/integration/refused/no_event_name.rs:2:26
+  |
+2 |     dizge_logging::info!(image.id = "104233", "Image resized");
+  |                          ^^^^^ no rules expected this token in macro call
+  |
+note: while trying to match meta-variable `$name:literal`
+ --> src/macros.rs
+  |
+  |     ($name:literal, $($rest:tt)*) => { $crate::__event!(INFO, [$name], $($rest)*) };
+  |      ^^^^^^^^^^^^^

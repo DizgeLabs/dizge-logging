@@ -8,7 +8,7 @@ use serde_json::Value;
 #[test]
 fn a_service_writes_its_records_to_stdout() {
     let output = Command::new(env!("CARGO"))
-        .args(["run", "--quiet", "--example", "first_record"])
+        .args(["run", "--quiet", "--example", "service"])
         .output()
         .expect("cargo runs the example");
 

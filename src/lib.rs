@@ -18,7 +18,3 @@ pub mod _private {
     pub use crate::event::{event_name, fixed_message};
     pub use tracing;
 }
-
-#[cfg(doctest)]
-#[doc = include_str!("../tests/unit/refused.md")]
-mod refused {}

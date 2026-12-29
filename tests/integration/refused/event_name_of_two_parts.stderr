@@ -1,0 +1,7 @@
+error[E0080]: evaluation panicked: an event name is <domain>.<object>.<action>, in lowercase: media.image.resized
+ --> tests/integration/refused/event_name_of_two_parts.rs:2:5
+  |
+2 |     dizge_logging::info!("media.resized", image.id = "104233", "Image resized");
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `main::__CALLSITE::META` failed here
+  |
+  = note: this error originates in the macro `$crate::__event` which comes from the expansion of the macro `dizge_logging::info` (in Nightly builds, run with -Z macro-backtrace for more info)

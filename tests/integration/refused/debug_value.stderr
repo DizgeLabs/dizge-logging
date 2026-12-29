@@ -1,0 +1,11 @@
+error: no rules expected `?`
+ --> tests/integration/refused/debug_value.rs:3:60
+  |
+3 |     dizge_logging::info!("media.image.resized", image.id = ?id, "Image resized");
+  |                                                            ^ no rules expected this token in macro call
+  |
+note: while trying to match meta-variable `$value:expr`
+ --> src/macros.rs
+  |
+  |         $($($key:ident).+ = $value:expr,)* $message:literal $(,)?
+  |                             ^^^^^^^^^^^
