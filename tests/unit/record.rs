@@ -1,52 +1,12 @@
 //! The lines `JsonLayer` writes.
 
-use std::io::{self, Write};
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::channel;
 
-use dizge_logging::{
-    Environment, JsonLayer, LogLevel, LoggingConfig, debug, error, info, trace, warn,
-};
+use dizge_logging::{Environment, LogLevel, LoggingConfig, debug, error, info, trace, warn};
 use jiff::Timestamp;
-use serde_json::{Value, json};
-use tracing_subscriber::layer::SubscriberExt;
+use serde_json::json;
 
-struct Output(Sender<Vec<u8>>);
-
-impl Write for Output {
-    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
-        self.0.send(bytes.to_vec()).map_err(io::Error::other)?;
-        Ok(bytes.len())
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-fn config() -> LoggingConfig {
-    LoggingConfig {
-        service_name: "media-service".into(),
-        service_version: "1.2.0".into(),
-        environment: Environment::Test,
-        level: LogLevel::Trace,
-    }
-}
-
-fn log_to(output: Output, config: &LoggingConfig, log: impl FnOnce()) {
-    let subscriber = tracing_subscriber::registry().with(JsonLayer::new(config, output));
-    tracing::subscriber::with_default(subscriber, log);
-}
-
-fn output_of(config: &LoggingConfig, log: impl FnOnce()) -> String {
-    let (sender, receiver) = channel();
-    log_to(Output(sender), config, log);
-    String::from_utf8(receiver.try_iter().flatten().collect()).expect("the output is UTF-8")
-}
-
-/// Fails unless `log` causes exactly one record.
-fn record_of(config: &LoggingConfig, log: impl FnOnce()) -> Value {
-    serde_json::from_str(&output_of(config, log)).expect("the output is one record")
-}
+use crate::common::{Output, config, log_to, output_of, record_of};
 
 #[test]
 fn a_record_carries_the_event_and_the_service() {

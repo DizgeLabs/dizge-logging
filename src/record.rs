@@ -1,5 +1,6 @@
 //! A record, built from an event of `tracing`.
 
+use std::error::Error;
 use std::fmt::Debug;
 
 use jiff::Timestamp;
@@ -8,6 +9,7 @@ use tracing::field::{Field, Visit};
 use tracing::{Event, Level};
 
 use crate::event::is_event_name;
+use crate::exception::Exception;
 use crate::{LogLevel, LoggingConfig};
 
 #[derive(Default)]
@@ -16,6 +18,21 @@ struct Fields(Map<String, Value>);
 impl Fields {
     fn insert(&mut self, field: &Field, value: impl Into<Value>) {
         self.0.insert(field.name().into(), value.into());
+    }
+
+    fn insert_exception(&mut self, exception: &Exception) {
+        let record = &mut self.0;
+        // The class a caller writes wins, before or after the error.
+        record
+            .entry("error.type")
+            .or_insert(json!(exception.error_type));
+        record.insert("exception.message".into(), json!(exception.message));
+        if let Some(name) = exception.type_name {
+            record.insert("exception.type".into(), json!(name));
+        }
+        if let Some(chain) = &exception.chain {
+            record.insert("exception.stacktrace".into(), json!(chain));
+        }
     }
 }
 
@@ -47,6 +64,13 @@ impl Visit for Fields {
 
     fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
         self.insert(field, format!("{value:?}"));
+    }
+
+    fn record_error(&mut self, _: &Field, value: &(dyn Error + 'static)) {
+        match value.downcast_ref::<Exception>() {
+            Some(exception) => self.insert_exception(exception),
+            None => self.insert_exception(&Exception::unclassified(value)),
+        }
     }
 }
 

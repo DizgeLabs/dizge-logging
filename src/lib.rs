@@ -2,12 +2,14 @@
 
 mod config;
 mod event;
+mod exception;
 mod layer;
 mod level;
 mod macros;
 mod record;
 
 pub use config::{AlreadyConfigured, Environment, LoggingConfig, configure};
+pub use exception::{ClassifiedError, exception_of};
 pub use layer::JsonLayer;
 pub use level::{InvalidLogLevel, LogLevel};
 
