@@ -1,0 +1,54 @@
+//! The macros a service logs with: an event name, fields, a message.
+
+#[macro_export]
+macro_rules! error {
+    ($name:literal, $($rest:tt)*) => {
+        $crate::__event!(ERROR, [$name], $($rest)*)
+    };
+}
+
+#[macro_export]
+macro_rules! warn {
+    ($name:literal, $($rest:tt)*) => {
+        $crate::__event!(WARN, [$name], $($rest)*)
+    };
+}
+
+/// `info!("media.image.resized", image.id = id, "Image resized")`
+#[macro_export]
+macro_rules! info {
+    ($name:literal, $($rest:tt)*) => { $crate::__event!(INFO, [$name], $($rest)*) };
+}
+
+/// The event name is optional.
+#[macro_export]
+macro_rules! debug {
+    ($name:literal, $($rest:tt)*) => { $crate::__event!(DEBUG, [$name], $($rest)*) };
+    ($($rest:tt)*) => { $crate::__event!(DEBUG, [], $($rest)*) };
+}
+
+/// The event name is optional.
+#[macro_export]
+macro_rules! trace {
+    ($name:literal, $($rest:tt)*) => { $crate::__event!(TRACE, [$name], $($rest)*) };
+    ($($rest:tt)*) => { $crate::__event!(TRACE, [], $($rest)*) };
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __event {
+    (
+        $level:ident, [$($name:literal)?],
+        $($($key:ident).+ = $value:expr,)* $message:literal $(,)?
+    ) => {
+        $crate::_private::tracing::event!(
+            $(name: $crate::_private::event_name($name),)?
+            $crate::_private::tracing::Level::$level,
+            message = {
+                const MESSAGE: &str = $crate::_private::fixed_message($message);
+                MESSAGE
+            },
+            $($($key).+ = $value,)*
+        )
+    };
+}

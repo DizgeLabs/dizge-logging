@@ -1,0 +1,42 @@
+use std::io;
+
+use tracing_subscriber::layer::SubscriberExt;
+
+use crate::{JsonLayer, LogLevel};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Environment {
+    Development,
+    Test,
+    Staging,
+    Production,
+}
+
+impl Environment {
+    pub(crate) const fn name(self) -> &'static str {
+        match self {
+            Self::Development => "development",
+            Self::Test => "test",
+            Self::Staging => "staging",
+            Self::Production => "production",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct LoggingConfig {
+    pub service_name: String,
+    pub service_version: String,
+    pub environment: Environment,
+    pub level: LogLevel,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+#[error("the logging of this process is already configured")]
+pub struct AlreadyConfigured;
+
+/// Writes the records of this process to stdout. Called once, at boot.
+pub fn configure(config: &LoggingConfig) -> Result<(), AlreadyConfigured> {
+    let subscriber = tracing_subscriber::registry().with(JsonLayer::new(config, io::stdout()));
+    tracing::subscriber::set_global_default(subscriber).map_err(|_| AlreadyConfigured)
+}
