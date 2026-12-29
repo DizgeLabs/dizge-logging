@@ -1,0 +1,3 @@
+//! Tests with one real neighbour of the library.
+
+mod configure;

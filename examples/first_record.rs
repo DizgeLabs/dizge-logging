@@ -7,7 +7,7 @@ fn main() -> Result<(), AlreadyConfigured> {
         service_name: "media-service".into(),
         service_version: "1.2.0".into(),
         environment: Environment::Development,
-        level: LogLevel::Debug,
+        level: LogLevel::Info,
     })?;
 
     info!(
