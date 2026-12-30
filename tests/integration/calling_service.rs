@@ -56,7 +56,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
             service_name: "media-service".into(),
             service_version: "1.2.0".into(),
             environment: Environment::Test,
-            level: LogLevel::Info,
+            // At its lowest level the records are still only those of the two services.
+            level: LogLevel::Trace,
         },
         tracing_opentelemetry::layer().with_tracer(provider.tracer("media-service")),
     )?;

@@ -146,7 +146,7 @@ fn a_caller_replaces_the_type_of_the_record_and_nothing_else_of_it() {
 fn the_event_of_another_library_names_its_source() {
     let record = record_of(
         &config(),
-        || tracing::info!(target: "hyper::client", "connected to {}", "storage"),
+        || tracing::warn!(target: "hyper::client", "connected to {}", "storage"),
     );
 
     assert_eq!(record["otel.scope.name"], "hyper::client");
