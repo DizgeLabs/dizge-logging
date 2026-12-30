@@ -4,8 +4,8 @@ Logs for Rust services, written as JSON. Each log entry is one line, called a *r
 system can search its fields without guessing. The library is built on
 [`tracing`](https://docs.rs/tracing), which most Rust libraries use, so their logs get the same form.
 
-- **Secrets are masked.** A password or a token that ends up in a record by accident is replaced with
-  `[redacted]`.
+- **Known secrets are masked.** A password or a token that ends up in a record by accident is replaced
+  with `[redacted]`, if its name or its shape is a known one. It does not find every secret.
 - **You can follow one request.** All records of a request carry the same number, also those of the other
   services it went through.
 - **Searches keep working.** Each kind of record has an *event name*, such as `media.image.resized`, that
