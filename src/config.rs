@@ -9,7 +9,7 @@ use tracing_subscriber::{Layer, Registry, registry};
 
 use crate::console::readable;
 use crate::context::CONTEXT;
-use crate::{LevelSwitch, LogLevel, json_layer, panic_hook};
+use crate::{LevelSwitch, LogLevel, json_layer, log_crate, panic_hook};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Environment {
@@ -42,7 +42,8 @@ pub struct LoggingConfig {
 #[error("the logging of this process is already configured")]
 pub struct AlreadyConfigured;
 
-/// Writes the records of this process, its panics included, to stdout. Called once, at boot.
+/// Writes the records of this process to stdout, its panics and those of libraries that use the
+/// `log` crate included. Called once, at boot.
 ///
 /// In `Environment::Development` a terminal shows readable lines; everything else receives JSON.
 pub fn configure(config: &LoggingConfig) -> Result<LevelSwitch, AlreadyConfigured> {
@@ -71,6 +72,7 @@ where
         layer.inner_mut().format = readable;
     }
     let level = layer.filter().clone();
+    log_crate::install(level.clone())?;
     set_global_default(subscriber.with(layer)).map_err(|_| AlreadyConfigured)?;
     panic_hook::install();
     Ok(level)

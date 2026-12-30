@@ -20,12 +20,15 @@ regex = "1"
 serde_json = "1"
 thiserror = "2"
 tracing = { version = "0.1.45", default-features = false, features = ["std"] }
+tracing-log = { version = "0.2", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["registry"] }
 uuid = { version = "1", features = ["v7"] }
 
 [dev-dependencies]
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+log = "0.4"
 opentelemetry_sdk = { version = "0.33", default-features = false, features = ["internal-logs", "testing", "trace"] }
+regex = { version = "1", features = ["logging"] }
 reqwest = { version = "0.13", default-features = false }
 rustix = { version = "1", features = ["pty"] }
 tokio = { version = "1", features = ["macros", "net", "rt"] }
@@ -44,6 +47,10 @@ required-features = ["axum"]
 [[example]]
 name = "service"
 path = "tests/integration/service.rs"
+
+[[example]]
+name = "log_crate_service"
+path = "tests/integration/log_crate_service.rs"
 
 [[example]]
 name = "local_service"

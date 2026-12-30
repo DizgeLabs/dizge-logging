@@ -8,6 +8,7 @@ mod exception;
 mod layer;
 mod level;
 mod line;
+mod log_crate;
 mod macros;
 mod panic_hook;
 #[cfg(feature = "http")]

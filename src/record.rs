@@ -8,12 +8,16 @@ use serde_json::{Map, Number, Value, json};
 use tracing::field::{Field, Visit};
 use tracing::span::Attributes;
 use tracing::{Event, Level};
+use tracing_log::NormalizeEvent;
 
 use crate::event::is_event_name;
 use crate::exception::Exception;
 use crate::redaction::redacted;
 use crate::trace::active_span;
 use crate::{LogLevel, LoggingConfig};
+
+/// The fields that `tracing_log` adds to an event of the `log` crate.
+const OF_THE_LOG_CRATE: &[&str] = &["log.file", "log.line", "log.module_path", "log.target"];
 
 #[derive(Default)]
 pub(crate) struct Fields(Map<String, Value>);
@@ -113,7 +117,13 @@ pub(crate) fn record_of(
     record.entry("message").or_insert(json!(""));
     record.entry("logging.type").or_insert(json!("app"));
 
-    let metadata = event.metadata();
+    let library = event.normalized_metadata();
+    if library.is_some() {
+        for name in OF_THE_LOG_CRATE {
+            record.remove(*name);
+        }
+    }
+    let metadata = library.as_ref().unwrap_or_else(|| event.metadata());
     let level = level_of(*metadata.level());
     record.insert(
         "timestamp".into(),

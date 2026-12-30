@@ -2,6 +2,7 @@
 
 mod configure;
 mod console;
+mod log_crate;
 mod panic;
 #[cfg(feature = "axum")]
 mod propagation;

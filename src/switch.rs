@@ -18,6 +18,8 @@ const NOISY: &[&str] = &[
     "opentelemetry_http",
     "opentelemetry_otlp",
     "opentelemetry_sdk",
+    "reqwest",
+    "rustls",
     "tonic",
     "tower",
     "tower_http",
@@ -59,7 +61,7 @@ impl LevelSwitch {
         rebuild_interest_cache();
     }
 
-    fn allows(&self, metadata: &Metadata<'_>) -> bool {
+    pub(crate) fn allows(&self, metadata: &Metadata<'_>) -> bool {
         // A record finds its context through every span around it.
         metadata.is_span() || {
             let levels = self.0.read().unwrap_or_else(PoisonError::into_inner);
@@ -94,7 +96,7 @@ impl<S> Filter<S> for LevelSwitch {
 }
 
 /// `hyper_util` of `hyper_util::client` and of the package name `hyper-util`.
-fn library_of(target: &str) -> String {
+pub(crate) fn library_of(target: &str) -> String {
     let library = target
         .split_once("::")
         .map_or(target, |(library, _)| library);
