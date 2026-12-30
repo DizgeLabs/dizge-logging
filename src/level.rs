@@ -65,6 +65,7 @@ impl FromStr for LogLevel {
     }
 }
 
+/// The text is not the name of a level.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 #[error("invalid log level {name:?}; expected one of TRACE, DEBUG, INFO, WARN, ERROR")]
 pub struct InvalidLogLevel {

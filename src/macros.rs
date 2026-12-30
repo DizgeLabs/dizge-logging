@@ -1,5 +1,6 @@
 //! The macros a service logs with: an event name, fields, a message.
 
+/// `error!("media.resize.failed", exception = exception_of(&error), "Resize failed")`
 #[macro_export]
 macro_rules! error {
     ($name:literal, $($rest:tt)*) => {
@@ -7,6 +8,7 @@ macro_rules! error {
     };
 }
 
+/// `warn!("media.resize.delayed", image.id = id, "Resize delayed")`
 #[macro_export]
 macro_rules! warn {
     ($name:literal, $($rest:tt)*) => {
@@ -20,14 +22,14 @@ macro_rules! info {
     ($name:literal, $($rest:tt)*) => { $crate::__event!(INFO, [$name], $($rest)*) };
 }
 
-/// The event name is optional.
+/// `debug!(image.id = id, "Storage selected")`: the event name is optional.
 #[macro_export]
 macro_rules! debug {
     ($name:literal, $($rest:tt)*) => { $crate::__event!(DEBUG, [$name], $($rest)*) };
     ($($rest:tt)*) => { $crate::__event!(DEBUG, [], $($rest)*) };
 }
 
-/// The event name is optional.
+/// `trace!(attempt = 2, "Storage asked")`: the event name is optional.
 #[macro_export]
 macro_rules! trace {
     ($name:literal, $($rest:tt)*) => { $crate::__event!(TRACE, [$name], $($rest)*) };

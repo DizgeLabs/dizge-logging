@@ -16,6 +16,7 @@ pub fn context_span(span: Span) -> Span {
     span
 }
 
+/// The id that came with a request if it is a UUID, otherwise a new one.
 #[must_use]
 pub fn correlation_id_of(incoming: Option<&str>) -> String {
     incoming

@@ -12,6 +12,7 @@ use crate::console::readable;
 use crate::context::CONTEXT;
 use crate::{LevelSwitch, LogLevel, json_layer, log_crate, panic_hook};
 
+/// Where the service runs. Every record names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Environment {
     Development,
@@ -31,6 +32,7 @@ impl Environment {
     }
 }
 
+/// What every record says about the service, and the level it starts with.
 #[derive(Clone, Debug)]
 pub struct LoggingConfig {
     pub service_name: String,
@@ -39,6 +41,7 @@ pub struct LoggingConfig {
     pub level: LogLevel,
 }
 
+/// `configure` was called before, or something else has set up logging in this process.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
 #[error("the logging of this process is already configured")]
 pub struct AlreadyConfigured;

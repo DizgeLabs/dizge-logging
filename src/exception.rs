@@ -5,6 +5,7 @@ use std::error::Error;
 
 /// An error that names its own class: `unsupported_format`, `timeout`. Few values, never free text.
 pub trait ClassifiedError: Error + 'static {
+    /// The name of the class, written as `error.type`.
     fn error_type(&self) -> &'static str;
 }
 

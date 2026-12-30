@@ -1,4 +1,4 @@
-//! Structured JSON logging for Rust services.
+#![doc = include_str!("../README.md")]
 
 mod config;
 mod console;
@@ -32,10 +32,24 @@ pub use request::{failure_response, log_request};
 pub use switch::LevelSwitch;
 pub use tracing::Instrument;
 
-// Runs the example of the README as a doc test.
-#[cfg(doctest)]
-#[doc = include_str!("../README.md")]
-struct Readme;
+// Compiles the examples of the pages as doc tests.
+#[cfg(all(doctest, feature = "axum"))]
+mod pages {
+    #[doc = include_str!("../docs/log-an-error.md")]
+    struct LogAnError;
+    #[doc = include_str!("../docs/follow-a-request.md")]
+    struct FollowARequest;
+    #[doc = include_str!("../docs/log-http-requests.md")]
+    struct LogHttpRequests;
+    #[doc = include_str!("../docs/change-the-level.md")]
+    struct ChangeTheLevel;
+    #[doc = include_str!("../docs/what-is-masked.md")]
+    struct WhatIsMasked;
+    #[doc = include_str!("../docs/send-spans-to-opentelemetry.md")]
+    struct SendSpans;
+    #[doc = include_str!("../docs/fields-of-a-record.md")]
+    struct FieldsOfARecord;
+}
 
 #[doc(hidden)]
 pub mod _private {

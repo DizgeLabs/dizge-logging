@@ -14,6 +14,7 @@ use crate::line::{Format, json, line_of};
 use crate::record::{Fields, identity_of, record_of};
 use crate::{LevelSwitch, LoggingConfig};
 
+/// Writes each event of `tracing` as a record. Made by `json_layer`.
 #[derive(Debug)]
 pub struct JsonLayer<W> {
     identity: Map<String, Value>,
