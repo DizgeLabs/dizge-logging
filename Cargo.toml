@@ -23,6 +23,10 @@ trybuild = "1"
 name = "service"
 path = "tests/integration/service.rs"
 
+[[example]]
+name = "panicking_service"
+path = "tests/integration/panicking_service.rs"
+
 [lints.rust]
 missing_debug_implementations = "warn"
 unsafe_code = "forbid"

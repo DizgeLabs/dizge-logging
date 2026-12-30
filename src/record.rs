@@ -101,7 +101,7 @@ pub(crate) fn record_of(
     event: &Event<'_>,
     context: Fields,
     identity: &Map<String, Value>,
-) -> Value {
+) -> Map<String, Value> {
     let mut fields = context;
     event.record(&mut fields);
     let mut record = fields.0;
@@ -121,7 +121,7 @@ pub(crate) fn record_of(
         record.insert("otel.event.name".into(), json!(metadata.name()));
     }
     record.extend(identity.clone());
-    Value::Object(record)
+    record
 }
 
 pub(crate) fn level_of(level: Level) -> LogLevel {

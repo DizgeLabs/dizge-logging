@@ -1,22 +1,26 @@
 //! `configure` and the stdout of a process.
 
-use std::process::{Command, Output};
+use std::fs::File;
+use std::process::{Child, Command, Output, Stdio};
 
 use dizge_logging::{AlreadyConfigured, Environment, LogLevel, LoggingConfig, configure};
 use serde_json::Value;
 
-fn run_service(log_level: Option<&str>) -> Output {
+fn run_service(log_level: Option<&str>, stdout: impl Into<Stdio>) -> Output {
     let mut service = Command::new(env!("CARGO"));
     service.args(["run", "--quiet", "--example", "service"]);
     match log_level {
         Some(name) => service.env("LOG_LEVEL", name),
         None => service.env_remove("LOG_LEVEL"),
     };
-    service.output().expect("cargo runs the example")
+    let service = service.stdout(stdout).stderr(Stdio::piped()).spawn();
+    service
+        .and_then(Child::wait_with_output)
+        .expect("cargo runs the example")
 }
 
 fn messages_of(log_level: Option<&str>) -> Vec<Value> {
-    serde_json::Deserializer::from_slice(&run_service(log_level).stdout)
+    serde_json::Deserializer::from_slice(&run_service(log_level, Stdio::piped()).stdout)
         .into_iter::<Value>()
         .map(|record| record.expect("stdout holds only records")["message"].clone())
         .collect()
@@ -39,11 +43,23 @@ fn the_environment_names_the_level_of_a_service() {
 
 #[test]
 fn a_service_does_not_start_with_a_level_that_does_not_exist() {
-    let output = run_service(Some("DEBG"));
+    let output = run_service(Some("DEBG"), Stdio::piped());
 
     assert!(!output.status.success());
     assert_eq!(String::from_utf8_lossy(&output.stdout), "");
     assert!(String::from_utf8_lossy(&output.stderr).contains("DEBG"));
+}
+
+#[test]
+fn a_record_that_stdout_refuses_goes_to_stderr() {
+    let full_disk = File::options().write(true).open("/dev/full");
+
+    let output = run_service(Some("INFO"), full_disk.expect("Linux has /dev/full"));
+
+    assert!(output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("a record did not reach stdout: No space left"));
+    assert_eq!(stderr.matches(r#""message":"Image resized""#).count(), 2);
 }
 
 #[test]

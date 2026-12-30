@@ -5,6 +5,7 @@ mod context;
 mod event;
 mod exception;
 mod level;
+mod line;
 mod record;
 mod redaction;
 mod switch;

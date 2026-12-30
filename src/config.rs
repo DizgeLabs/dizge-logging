@@ -2,7 +2,7 @@ use std::io;
 
 use tracing_subscriber::layer::SubscriberExt;
 
-use crate::{JsonLayer, LevelSwitch, LogLevel};
+use crate::{JsonLayer, LevelSwitch, LogLevel, panic_hook};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Environment {
@@ -35,11 +35,12 @@ pub struct LoggingConfig {
 #[error("the logging of this process is already configured")]
 pub struct AlreadyConfigured;
 
-/// Writes the records of this process to stdout. Called once, at boot.
+/// Writes the records of this process, its panics included, to stdout. Called once, at boot.
 pub fn configure(config: &LoggingConfig) -> Result<LevelSwitch, AlreadyConfigured> {
     let layer = JsonLayer::new(config, io::stdout());
     let level = layer.level_switch();
     tracing::subscriber::set_global_default(tracing_subscriber::registry().with(layer))
         .map_err(|_| AlreadyConfigured)?;
+    panic_hook::install();
     Ok(level)
 }

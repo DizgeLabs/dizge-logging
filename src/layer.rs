@@ -1,4 +1,4 @@
-use std::io::Write;
+use std::io::{self, Write};
 use std::sync::{Mutex, PoisonError};
 
 use serde_json::{Map, Value};
@@ -9,6 +9,7 @@ use tracing_subscriber::layer::Context;
 use tracing_subscriber::registry::{LookupSpan, Scope};
 
 use crate::context::CONTEXT;
+use crate::line::line_of;
 use crate::record::{Fields, identity_of, level_of, record_of};
 use crate::{LevelSwitch, LoggingConfig};
 
@@ -62,8 +63,13 @@ where
                 context.extend(fields);
             }
         }
-        let line = format!("{}\n", record_of(event, context, &self.identity));
+        let line = line_of(record_of(event, context, &self.identity));
         let mut output = self.output.lock().unwrap_or_else(PoisonError::into_inner);
-        let _ = output.write_all(line.as_bytes());
+        if let Err(error) = output.write_all(line.as_bytes()) {
+            let _ = write!(
+                io::stderr(),
+                "a record did not reach stdout: {error}\n{line}"
+            );
+        }
     }
 }
