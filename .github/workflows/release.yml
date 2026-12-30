@@ -1,0 +1,23 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: dizgelabs/dizge-repo-kit/.github/workflows/rust.yml@v0.0.3
+
+  secrets:
+    uses: dizgelabs/dizge-repo-kit/.github/workflows/secrets.yml@v0.0.3
+
+  release:
+    needs: [check, secrets]
+    permissions:
+      contents: write
+      id-token: write
+      pull-requests: read
+    uses: dizgelabs/dizge-repo-kit/.github/workflows/release.yml@v0.0.3

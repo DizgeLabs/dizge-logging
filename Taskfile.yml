@@ -2,5 +2,5 @@ version: '3'
 
 includes:
   kit:
-    taskfile: https://github.com/dizgelabs/dizge-repo-kit.git//rust.yml?ref=v0.0.2
+    taskfile: https://github.com/dizgelabs/dizge-repo-kit.git//rust.yml?ref=v0.0.3
     flatten: true

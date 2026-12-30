@@ -2,15 +2,13 @@ name: ci
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   check:
-    uses: dizgelabs/dizge-repo-kit/.github/workflows/rust.yml@v0.0.2
+    uses: dizgelabs/dizge-repo-kit/.github/workflows/rust.yml@v0.0.3
 
   secrets:
-    uses: dizgelabs/dizge-repo-kit/.github/workflows/secrets.yml@v0.0.2
+    uses: dizgelabs/dizge-repo-kit/.github/workflows/secrets.yml@v0.0.3
