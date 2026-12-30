@@ -1,18 +1,24 @@
 //! The process that `configure.rs` runs.
 
-use dizge_logging::{
-    AlreadyConfigured, Environment, LogLevel, LoggingConfig, configure, debug, info,
-};
+use std::error::Error;
 
-fn main() -> Result<(), AlreadyConfigured> {
-    configure(&LoggingConfig {
+use dizge_logging::{Environment, LogLevel, LoggingConfig, configure, debug, info};
+
+fn resize() {
+    debug!("Storage selected");
+    info!("media.image.resized", "Image resized");
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let level = configure(&LoggingConfig {
         service_name: "media-service".into(),
         service_version: "1.2.0".into(),
         environment: Environment::Test,
-        level: LogLevel::Info,
+        level: LogLevel::from_env()?,
     })?;
 
-    info!("media.image.resized", "Image resized");
-    debug!("Storage selected");
+    resize();
+    level.set(LogLevel::Debug);
+    resize();
     Ok(())
 }

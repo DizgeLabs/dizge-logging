@@ -6,3 +6,4 @@ mod event;
 mod exception;
 mod level;
 mod record;
+mod switch;

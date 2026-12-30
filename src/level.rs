@@ -1,5 +1,6 @@
 //! The levels of a record.
 
+use std::env;
 use std::str::FromStr;
 
 /// Least severe first. `WARNING` is read as `WARN`.
@@ -13,6 +14,15 @@ pub enum LogLevel {
 }
 
 impl LogLevel {
+    /// The level that the variable `LOG_LEVEL` names, INFO if it is absent or blank.
+    pub fn from_env() -> Result<Self, InvalidLogLevel> {
+        let name = env::var_os("LOG_LEVEL").unwrap_or_default();
+        match name.to_string_lossy().trim() {
+            "" => Ok(Self::Info),
+            name => name.parse(),
+        }
+    }
+
     #[must_use]
     pub const fn severity_text(self) -> &'static str {
         match self {

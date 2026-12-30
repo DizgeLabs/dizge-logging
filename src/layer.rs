@@ -10,11 +10,11 @@ use tracing_subscriber::registry::{LookupSpan, Scope};
 
 use crate::context::CONTEXT;
 use crate::record::{Fields, identity_of, level_of, record_of};
-use crate::{LogLevel, LoggingConfig};
+use crate::{LevelSwitch, LoggingConfig};
 
 #[derive(Debug)]
 pub struct JsonLayer<W> {
-    level: LogLevel,
+    level: LevelSwitch,
     identity: Map<String, Value>,
     output: Mutex<W>,
 }
@@ -22,10 +22,14 @@ pub struct JsonLayer<W> {
 impl<W> JsonLayer<W> {
     pub fn new(config: &LoggingConfig, output: W) -> Self {
         Self {
-            level: config.level,
+            level: LevelSwitch::new(config.level),
             identity: identity_of(config),
             output: Mutex::new(output),
         }
+    }
+
+    pub fn level_switch(&self) -> LevelSwitch {
+        self.level.clone()
     }
 }
 
@@ -35,7 +39,7 @@ where
     W: Write + 'static,
 {
     fn enabled(&self, metadata: &Metadata<'_>, _: Context<'_, S>) -> bool {
-        level_of(*metadata.level()) >= self.level
+        self.level.allows(level_of(*metadata.level()))
     }
 
     fn on_new_span(&self, attributes: &Attributes<'_>, id: &Id, spans: Context<'_, S>) {

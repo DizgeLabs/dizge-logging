@@ -2,7 +2,7 @@ use std::io;
 
 use tracing_subscriber::layer::SubscriberExt;
 
-use crate::{JsonLayer, LogLevel};
+use crate::{JsonLayer, LevelSwitch, LogLevel};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Environment {
@@ -36,7 +36,10 @@ pub struct LoggingConfig {
 pub struct AlreadyConfigured;
 
 /// Writes the records of this process to stdout. Called once, at boot.
-pub fn configure(config: &LoggingConfig) -> Result<(), AlreadyConfigured> {
-    let subscriber = tracing_subscriber::registry().with(JsonLayer::new(config, io::stdout()));
-    tracing::subscriber::set_global_default(subscriber).map_err(|_| AlreadyConfigured)
+pub fn configure(config: &LoggingConfig) -> Result<LevelSwitch, AlreadyConfigured> {
+    let layer = JsonLayer::new(config, io::stdout());
+    let level = layer.level_switch();
+    tracing::subscriber::set_global_default(tracing_subscriber::registry().with(layer))
+        .map_err(|_| AlreadyConfigured)?;
+    Ok(level)
 }

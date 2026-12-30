@@ -8,12 +8,14 @@ mod layer;
 mod level;
 mod macros;
 mod record;
+mod switch;
 
 pub use config::{AlreadyConfigured, Environment, LoggingConfig, configure};
 pub use context::correlation_id_of;
 pub use exception::{ClassifiedError, exception_of};
 pub use layer::JsonLayer;
 pub use level::{InvalidLogLevel, LogLevel};
+pub use switch::LevelSwitch;
 pub use tracing::Instrument;
 
 #[doc(hidden)]
