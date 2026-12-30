@@ -88,7 +88,8 @@ impl<S> Filter<S> for LevelSwitch {
 
     fn callsite_enabled(&self, metadata: &'static Metadata<'static>) -> Interest {
         if self.allows(metadata) {
-            Interest::always()
+            // With `always`, the answer to an `enabled!` before it would count for this one too.
+            Interest::sometimes()
         } else {
             Interest::never()
         }

@@ -1,13 +1,14 @@
 //! The level of a running process.
 
+use std::io::sink;
 use std::sync::mpsc::channel;
 use std::thread;
 
 use dizge_logging::{
-    LevelSwitch, LogLevel, LoggingConfig, debug, error, info, json_layer, trace, warn,
+    LevelSwitch, LogLevel, LoggingConfig, context, debug, error, info, json_layer, trace, warn,
 };
 use serde_json::Value;
-use tracing::{Level, event};
+use tracing::{Level, enabled, event};
 use tracing_subscriber::layer::SubscriberExt;
 
 use crate::common::{Output, config};
@@ -129,4 +130,27 @@ fn a_library_with_a_level_of_its_own_ignores_the_level_of_the_process() {
             "opentelemetry-otlp DEBUG",
         ]
     );
+}
+
+#[test]
+fn a_question_about_a_level_loses_no_record_after_it() {
+    let quiet = LoggingConfig {
+        level: LogLevel::Error,
+        ..config()
+    };
+    let (sender, receiver) = channel();
+    let subscriber = tracing_subscriber::registry()
+        .with(json_layer(&config(), sink()))
+        .with(json_layer(&quiet, Output(sender)));
+
+    tracing::subscriber::with_default(subscriber, || {
+        assert!(enabled!(Level::INFO));
+        let _request = context!(image.id = 5).entered();
+        assert!(enabled!(Level::INFO));
+        error!("media.resize.failed", "m");
+    });
+
+    let record = receiver.try_recv().expect("the record is written");
+    let record: Value = serde_json::from_slice(&record).expect("the line is a record");
+    assert_eq!(record["image.id"], 5);
 }

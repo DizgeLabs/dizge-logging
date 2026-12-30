@@ -13,7 +13,7 @@ struct Bridge(LevelSwitch);
 
 impl Log for Bridge {
     fn enabled(&self, metadata: &Metadata<'_>) -> bool {
-        // `LogTracer` asks the subscriber instead, which then drops the next span or record.
+        // `LogTracer` asks the subscriber instead, which answers yes at every level.
         self.0.allows(&metadata.as_trace())
             && !UNHEARD.contains(&library_of(metadata.target()).as_str())
     }

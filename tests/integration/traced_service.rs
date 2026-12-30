@@ -5,7 +5,7 @@ use std::error::Error;
 use dizge_logging::{Environment, LogLevel, LoggingConfig, configure_with, context, error};
 use opentelemetry::trace::TracerProvider;
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
-use tracing::{debug_span, info_span};
+use tracing::{Level, debug_span, enabled, info_span};
 use tracing_subscriber::Layer;
 use tracing_subscriber::filter::LevelFilter;
 
@@ -27,6 +27,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         spans,
     )?;
 
+    // The answer is for this question only, not for the span after it.
+    assert!(enabled!(Level::ERROR));
     info_span!("request").in_scope(|| {
         let _request = context!(image.id = 5).entered();
         let _resize = info_span!("resize").entered();
