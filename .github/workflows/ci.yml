@@ -1,0 +1,16 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: dizgelabs/dizge-repo-kit/.github/workflows/rust.yml@v0.0.2
+
+  secrets:
+    uses: dizgelabs/dizge-repo-kit/.github/workflows/secrets.yml@v0.0.2

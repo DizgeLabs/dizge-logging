@@ -32,6 +32,11 @@ pub use request::{failure_response, log_request};
 pub use switch::LevelSwitch;
 pub use tracing::Instrument;
 
+// Runs the example of the README as a doc test.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
+
 #[doc(hidden)]
 pub mod _private {
     pub use crate::context::{CONTEXT, context_span};

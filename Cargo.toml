@@ -4,7 +4,14 @@ version = "0.0.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Structured JSON logging for Rust services"
-publish = false
+license = "MIT"
+repository = "https://github.com/DizgeLabs/dizge-logging"
+keywords = ["json", "logging", "opentelemetry", "structured", "tracing"]
+categories = ["development-tools::debugging"]
+exclude = [".github", ".vscode", "Taskfile.yml"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 axum = ["dep:axum", "http"]
