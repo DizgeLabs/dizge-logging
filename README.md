@@ -20,7 +20,9 @@ cargo add dizge-logging
 ```
 
 You need Rust 1.99 or later. The library is tested on Linux. It is at an early version, so its
-functions can still change.
+functions can still change. The
+[changelog](https://github.com/DizgeLabs/dizge-logging/blob/main/CHANGELOG.md) says what changed in each
+version.
 
 ## Use
 

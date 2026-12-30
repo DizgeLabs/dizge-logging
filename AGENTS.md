@@ -22,6 +22,8 @@ A Rust library that writes the logs of a service as JSON, one line for each entr
 - A change in behavior comes with a test that fails without it.
 - Everything a test needs is in `tests/`.
 - A change in behavior also changes the page in `docs/` that describes it, in the same commit.
+- A change that a user of the library notices gets a line in `CHANGELOG.md`, in the same commit. It says
+  what is different for them, not what was done in the code.
 - Write documentation for someone who has never seen this library. Explain a term where it first
   appears, and leave it out if the reader does not need it.
 - Run an example before you paste its output.
