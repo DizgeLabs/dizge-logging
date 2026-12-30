@@ -9,3 +9,4 @@ mod line;
 mod record;
 mod redaction;
 mod switch;
+mod trace;

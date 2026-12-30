@@ -12,11 +12,12 @@ mod panic_hook;
 mod record;
 mod redaction;
 mod switch;
+mod trace;
 
-pub use config::{AlreadyConfigured, Environment, LoggingConfig, configure};
+pub use config::{AlreadyConfigured, Environment, LoggingConfig, configure, configure_with};
 pub use context::correlation_id_of;
 pub use exception::{ClassifiedError, exception_of};
-pub use layer::JsonLayer;
+pub use layer::{JsonLayer, json_layer};
 pub use level::{InvalidLogLevel, LogLevel};
 pub use switch::LevelSwitch;
 pub use tracing::Instrument;

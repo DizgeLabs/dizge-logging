@@ -3,7 +3,7 @@
 use std::io::{self, Write};
 use std::sync::mpsc::{Sender, channel};
 
-use dizge_logging::{Environment, JsonLayer, LogLevel, LoggingConfig};
+use dizge_logging::{Environment, LogLevel, LoggingConfig, json_layer};
 use serde_json::Value;
 use tracing_subscriber::layer::SubscriberExt;
 
@@ -30,7 +30,7 @@ pub(crate) fn config() -> LoggingConfig {
 }
 
 pub(crate) fn log_to(output: Output, config: &LoggingConfig, log: impl FnOnce()) {
-    let subscriber = tracing_subscriber::registry().with(JsonLayer::new(config, output));
+    let subscriber = tracing_subscriber::registry().with(json_layer(config, output));
     tracing::subscriber::with_default(subscriber, log);
 }
 

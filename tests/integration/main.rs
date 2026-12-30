@@ -3,3 +3,4 @@
 mod configure;
 mod panic;
 mod refused;
+mod trace;

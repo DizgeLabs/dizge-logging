@@ -3,7 +3,7 @@
 use std::sync::mpsc::channel;
 use std::thread;
 
-use dizge_logging::{JsonLayer, LogLevel, LoggingConfig, debug, error, info, trace, warn};
+use dizge_logging::{LogLevel, LoggingConfig, debug, error, info, json_layer, trace, warn};
 use tracing_subscriber::layer::SubscriberExt;
 
 use crate::common::{Output, config};
@@ -23,8 +23,8 @@ fn a_new_level_reaches_calls_that_already_ran() {
         ..config()
     };
     let (sender, receiver) = channel();
-    let layer = JsonLayer::new(&config, Output(sender));
-    let level = layer.level_switch();
+    let layer = json_layer(&config, Output(sender));
+    let level = layer.filter().clone();
     let written = || receiver.try_iter().count();
 
     tracing::subscriber::with_default(tracing_subscriber::registry().with(layer), || {
@@ -44,8 +44,8 @@ fn a_new_level_reaches_calls_that_already_ran() {
 #[test]
 fn a_clone_in_another_thread_changes_the_same_level() {
     let (sender, receiver) = channel();
-    let layer = JsonLayer::new(&config(), Output(sender));
-    let level = layer.level_switch();
+    let layer = json_layer(&config(), Output(sender));
+    let level = layer.filter().clone();
 
     tracing::subscriber::with_default(tracing_subscriber::registry().with(layer), || {
         let clone = level.clone();

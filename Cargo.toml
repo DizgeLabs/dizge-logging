@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 jiff = "1"
+opentelemetry = { version = "0.33", default-features = false, features = ["trace"] }
 regex = "1"
 serde_json = "1"
 thiserror = "2"
@@ -16,7 +17,9 @@ tracing-subscriber = { version = "0.3.24", default-features = false, features = 
 uuid = { version = "1", features = ["v7"] }
 
 [dev-dependencies]
+opentelemetry_sdk = { version = "0.33", default-features = false, features = ["internal-logs", "testing", "trace"] }
 tokio = { version = "1", features = ["macros", "rt"] }
+tracing-opentelemetry = { version = "0.34", default-features = false }
 trybuild = "1"
 
 [[example]]
@@ -26,6 +29,10 @@ path = "tests/integration/service.rs"
 [[example]]
 name = "panicking_service"
 path = "tests/integration/panicking_service.rs"
+
+[[example]]
+name = "traced_service"
+path = "tests/integration/traced_service.rs"
 
 [lints.rust]
 missing_debug_implementations = "warn"

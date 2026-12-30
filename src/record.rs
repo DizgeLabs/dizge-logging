@@ -12,6 +12,7 @@ use tracing::{Event, Level};
 use crate::event::is_event_name;
 use crate::exception::Exception;
 use crate::redaction::redacted;
+use crate::trace::active_span;
 use crate::{LogLevel, LoggingConfig};
 
 #[derive(Default)]
@@ -119,6 +120,10 @@ pub(crate) fn record_of(
     record.insert("otel.scope.name".into(), json!(metadata.target()));
     if is_event_name(metadata.name()) {
         record.insert("otel.event.name".into(), json!(metadata.name()));
+    }
+    if let Some(span) = active_span(metadata) {
+        record.insert("trace_id".into(), json!(span.trace_id().to_string()));
+        record.insert("span_id".into(), json!(span.span_id().to_string()));
     }
     record.extend(identity.clone());
     record
