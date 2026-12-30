@@ -9,9 +9,13 @@ use axum::extract::{ConnectInfo, MatchedPath, Request};
 use axum::http::{Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use tracing::Instrument;
+use opentelemetry::global::get_text_map_propagator;
+use opentelemetry_http::HeaderExtractor;
+use tracing::field::Empty;
+use tracing::{Instrument, Span, info_span};
 
 use crate::exception::Exception;
+use crate::propagation::CORRELATION_ID;
 use crate::{ClassifiedError, context, correlation_id_of, error, info, warn};
 
 const PROBES: [&str; 2] = ["/healthz", "/metrics"];
@@ -59,6 +63,19 @@ impl Summary {
 impl Drop for Summary {
     fn drop(&mut self) {
         let duration = self.started.elapsed().as_secs_f64();
+        let failed = match self.status {
+            Some(status) => status.is_server_error(),
+            None => thread::panicking(),
+        };
+        let span = Span::current();
+        if let Some(status) = self.status {
+            // OpenTelemetry keeps an unsigned number as text.
+            span.record("http.response.status_code", i64::from(status.as_u16()));
+        }
+        if failed {
+            span.record("otel.status_code", "error");
+        }
+
         let _summary = context!(
             http.request.method = self.method.as_str(),
             http.route = self.route.as_deref(),
@@ -72,10 +89,6 @@ impl Drop for Summary {
         .entered();
 
         let probe = PROBES.contains(&self.path.as_str());
-        let failed = match self.status {
-            Some(status) => status.is_server_error(),
-            None => thread::panicking(),
-        };
         match (probe, failed) {
             (true, true) => warn!("http.probe.failed", "Probe request failed"),
             (true, false) => {}
@@ -89,9 +102,10 @@ impl Drop for Summary {
 pub async fn log_request(request: Request, next: Next) -> Response {
     let incoming = request
         .headers()
-        .get("x-correlation-id")
+        .get(CORRELATION_ID)
         .and_then(|id| id.to_str().ok());
     let context = context!(correlation_id = correlation_id_of(incoming));
+    let span = context.in_scope(|| span_of(&request));
     async move {
         let mut summary = Summary::of(&request);
         let mut response = next.run(request).await;
@@ -99,8 +113,31 @@ pub async fn log_request(request: Request, next: Next) -> Response {
         summary.failure = response.extensions_mut().remove();
         response
     }
-    .instrument(context)
+    .instrument(span)
     .await
+}
+
+/// The OpenTelemetry span of the request, a child of the one in its `traceparent`.
+fn span_of(request: &Request) -> Span {
+    let headers = HeaderExtractor(request.headers());
+    let caller = get_text_map_propagator(|propagator| propagator.extract(&headers));
+    let _caller = caller.attach();
+
+    let method = request.method().as_str();
+    let route = request.extensions().get().map(MatchedPath::as_str);
+    let name = match route {
+        Some(route) => format!("{method} {route}"),
+        None => method.into(),
+    };
+    info_span!(
+        "request",
+        otel.name = name,
+        otel.kind = "server",
+        otel.status_code = Empty,
+        http.request.method = method,
+        http.route = route,
+        http.response.status_code = Empty,
+    )
 }
 
 /// A response whose summary record tells `error`.

@@ -9,6 +9,8 @@ mod level;
 mod line;
 mod macros;
 mod panic_hook;
+#[cfg(feature = "http")]
+mod propagation;
 mod record;
 mod redaction;
 #[cfg(feature = "axum")]
@@ -17,10 +19,12 @@ mod switch;
 mod trace;
 
 pub use config::{AlreadyConfigured, Environment, LoggingConfig, configure, configure_with};
-pub use context::correlation_id_of;
+pub use context::{correlation_id_of, current_correlation_id};
 pub use exception::{ClassifiedError, exception_of};
 pub use layer::{JsonLayer, json_layer};
 pub use level::{InvalidLogLevel, LogLevel};
+#[cfg(feature = "http")]
+pub use propagation::outgoing_headers;
 #[cfg(feature = "axum")]
 pub use request::{failure_response, log_request};
 pub use switch::LevelSwitch;

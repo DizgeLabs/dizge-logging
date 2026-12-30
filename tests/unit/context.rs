@@ -1,12 +1,14 @@
 //! The fields that every record of a request carries.
 
 use dizge_logging::{
-    Instrument, LogLevel, LoggingConfig, context, correlation_id_of, debug, error,
+    Instrument, LogLevel, LoggingConfig, context, correlation_id_of, current_correlation_id, debug,
+    error,
 };
 use tokio::task::yield_now;
+use tracing::info_span;
 use uuid::Uuid;
 
-use crate::common::{config, record_of, records_of, run};
+use crate::common::{config, output_of, record_of, records_of, run};
 
 const ID: &str = "01a2c406-60b2-72cb-86dd-a1b8642a7d35";
 
@@ -131,6 +133,27 @@ fn a_spawned_task_carries_only_the_context_it_is_handed() {
 }
 
 #[test]
+fn a_spawned_task_with_a_span_of_its_own_carries_the_context_around_it() {
+    let config = LoggingConfig {
+        level: LogLevel::Error,
+        ..config()
+    };
+
+    let record = record_of(&config, || {
+        run(async {
+            let request = context!(correlation_id = ID).entered();
+            let resize = async { error!("media.resize.failed", "m") };
+            let resize = tokio::spawn(resize.instrument(info_span!("resize", image.id = 5)));
+            drop(request);
+            resize.await.expect("the task ends");
+        });
+    });
+
+    assert_eq!(record["correlation_id"], ID);
+    assert_eq!(record.get("image.id"), None);
+}
+
+#[test]
 fn an_incoming_correlation_id_is_kept_if_it_is_a_uuid() {
     assert_eq!(correlation_id_of(Some(ID)), ID);
     assert_eq!(correlation_id_of(Some(&ID.to_uppercase())), ID);
@@ -151,4 +174,16 @@ fn new_correlation_ids_sort_by_their_creation() {
     let second = correlation_id_of(None);
 
     assert!(first < second, "{first} is not before {second}");
+}
+
+#[test]
+fn the_innermost_context_with_a_correlation_id_names_the_current_one() {
+    output_of(&config(), || {
+        assert_eq!(current_correlation_id(), None);
+
+        let _batch = context!(correlation_id = "outer").entered();
+        let _request = context!(correlation_id = ID).entered();
+        let _image = context!(image.id = 5).entered();
+        assert_eq!(current_correlation_id().as_deref(), Some(ID));
+    });
 }

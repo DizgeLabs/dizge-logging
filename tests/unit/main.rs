@@ -6,6 +6,8 @@ mod event;
 mod exception;
 mod level;
 mod line;
+#[cfg(feature = "http")]
+mod propagation;
 mod record;
 mod redaction;
 #[cfg(feature = "axum")]

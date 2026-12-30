@@ -2,5 +2,7 @@
 
 mod configure;
 mod panic;
+#[cfg(feature = "axum")]
+mod propagation;
 mod refused;
 mod trace;

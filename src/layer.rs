@@ -9,6 +9,7 @@ use tracing_subscriber::filter::Filtered;
 use tracing_subscriber::layer::Context;
 use tracing_subscriber::registry::{LookupSpan, Scope};
 
+use crate::context::CONTEXT;
 use crate::line::line_of;
 use crate::record::{Fields, identity_of, record_of};
 use crate::{LevelSwitch, LoggingConfig};
@@ -25,6 +26,9 @@ where
     W: Write + 'static,
 {
     fn on_new_span(&self, attributes: &Attributes<'_>, id: &Id, spans: Context<'_, S>) {
+        if attributes.metadata().target() != CONTEXT {
+            return;
+        }
         if let Some(span) = spans.span(id) {
             span.extensions_mut().replace(Fields::of_span(attributes));
         }

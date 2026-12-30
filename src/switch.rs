@@ -7,7 +7,6 @@ use tracing::subscriber::Interest;
 use tracing_subscriber::layer::{Context, Filter};
 
 use crate::LogLevel;
-use crate::context::CONTEXT;
 use crate::record::level_of;
 
 /// Changes the level of the running process. A clone changes the same level.
@@ -26,10 +25,9 @@ impl LevelSwitch {
     }
 
     fn allows(&self, metadata: &Metadata<'_>) -> bool {
-        if metadata.is_span() {
-            return metadata.target() == CONTEXT;
-        }
-        level_of(*metadata.level()).severity_number() >= self.0.load(Ordering::Relaxed)
+        // A record finds its context through every span around it.
+        metadata.is_span()
+            || level_of(*metadata.level()).severity_number() >= self.0.load(Ordering::Relaxed)
     }
 }
 

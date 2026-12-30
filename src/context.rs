@@ -1,7 +1,12 @@
 //! Fields that every record of a request carries.
 
 use tracing::Span;
+use tracing::dispatcher::get_default;
+use tracing_subscriber::Registry;
+use tracing_subscriber::registry::LookupSpan;
 use uuid::Uuid;
+
+use crate::record::Fields;
 
 /// The target of the spans that `context!` opens; the spans of other libraries stay out of a record.
 pub const CONTEXT: &str = "dizge_logging::context";
@@ -17,4 +22,18 @@ pub fn correlation_id_of(incoming: Option<&str>) -> String {
         .and_then(|id| Uuid::try_parse(id).ok())
         .unwrap_or_else(Uuid::now_v7)
         .to_string()
+}
+
+/// The `correlation_id` of the `context!` that the caller runs in.
+#[must_use]
+pub fn current_correlation_id() -> Option<String> {
+    get_default(|dispatch| {
+        let spans = dispatch.downcast_ref::<Registry>()?;
+        let span = spans.span(dispatch.current_span().id()?)?;
+        span.scope().find_map(|span| {
+            let extensions = span.extensions();
+            let id = extensions.get::<Fields>()?.text("correlation_id")?;
+            Some(id.to_owned())
+        })
+    })
 }

@@ -29,6 +29,10 @@ impl Fields {
         self.0.extend(other.0.clone());
     }
 
+    pub(crate) fn text(&self, name: &str) -> Option<&str> {
+        self.0.get(name)?.as_str()
+    }
+
     fn insert(&mut self, name: &str, value: impl Into<Value>) {
         self.0.insert(name.into(), redacted(name, value.into()));
     }
