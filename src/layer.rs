@@ -10,7 +10,7 @@ use tracing_subscriber::layer::Context;
 use tracing_subscriber::registry::{LookupSpan, Scope};
 
 use crate::context::CONTEXT;
-use crate::line::line_of;
+use crate::line::{Format, json, line_of};
 use crate::record::{Fields, identity_of, record_of};
 use crate::{LevelSwitch, LoggingConfig};
 
@@ -18,6 +18,7 @@ use crate::{LevelSwitch, LoggingConfig};
 pub struct JsonLayer<W> {
     identity: Map<String, Value>,
     output: Mutex<W>,
+    pub(crate) format: Format,
 }
 
 impl<S, W> Layer<S> for JsonLayer<W>
@@ -45,7 +46,7 @@ where
                 context.extend(fields);
             }
         }
-        let line = line_of(record_of(event, context, &self.identity));
+        let line = line_of(record_of(event, context, &self.identity), self.format);
         let mut output = self.output.lock().unwrap_or_else(PoisonError::into_inner);
         if let Err(error) = output.write_all(line.as_bytes()) {
             let _ = write!(
@@ -64,6 +65,7 @@ where
 {
     let layer = JsonLayer {
         identity: identity_of(config),
+        format: json,
         output: Mutex::new(output),
     };
     layer.with_filter(LevelSwitch::new(config.level))

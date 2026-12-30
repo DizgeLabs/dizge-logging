@@ -1,6 +1,7 @@
 //! Structured JSON logging for Rust services.
 
 mod config;
+mod console;
 mod context;
 mod event;
 mod exception;

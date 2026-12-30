@@ -1,4 +1,4 @@
-use std::io;
+use std::io::{self, IsTerminal};
 
 use tracing::Subscriber;
 use tracing::subscriber::set_global_default;
@@ -7,6 +7,7 @@ use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::registry::LookupSpan;
 use tracing_subscriber::{Layer, Registry, registry};
 
+use crate::console::readable;
 use crate::context::CONTEXT;
 use crate::{LevelSwitch, LogLevel, json_layer, panic_hook};
 
@@ -42,6 +43,8 @@ pub struct LoggingConfig {
 pub struct AlreadyConfigured;
 
 /// Writes the records of this process, its panics included, to stdout. Called once, at boot.
+///
+/// In `Environment::Development` a terminal shows readable lines; everything else receives JSON.
 pub fn configure(config: &LoggingConfig) -> Result<LevelSwitch, AlreadyConfigured> {
     install(config, registry())
 }
@@ -63,7 +66,10 @@ fn install<S>(config: &LoggingConfig, subscriber: S) -> Result<LevelSwitch, Alre
 where
     S: Subscriber + for<'a> LookupSpan<'a> + Send + Sync,
 {
-    let layer = json_layer(config, io::stdout());
+    let mut layer = json_layer(config, io::stdout());
+    if config.environment == Environment::Development && io::stdout().is_terminal() {
+        layer.inner_mut().format = readable;
+    }
     let level = layer.filter().clone();
     set_global_default(subscriber.with(layer)).map_err(|_| AlreadyConfigured)?;
     panic_hook::install();

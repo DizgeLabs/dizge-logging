@@ -27,6 +27,7 @@ uuid = { version = "1", features = ["v7"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 opentelemetry_sdk = { version = "0.33", default-features = false, features = ["internal-logs", "testing", "trace"] }
 reqwest = { version = "0.13", default-features = false }
+rustix = { version = "1", features = ["pty"] }
 tokio = { version = "1", features = ["macros", "net", "rt"] }
 tower = { version = "0.5", default-features = false, features = ["util"] }
 tracing-opentelemetry = { version = "0.34", default-features = false }
@@ -43,6 +44,10 @@ required-features = ["axum"]
 [[example]]
 name = "service"
 path = "tests/integration/service.rs"
+
+[[example]]
+name = "local_service"
+path = "tests/integration/local_service.rs"
 
 [[example]]
 name = "panicking_service"

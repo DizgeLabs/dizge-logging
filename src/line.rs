@@ -8,8 +8,11 @@ const MAX_BYTES: usize = 65_536;
 
 const CUT: &str = "...[truncated]...";
 
+/// How a record becomes text: `json` or `readable`.
+pub(crate) type Format = fn(&Map<String, Value>) -> String;
+
 /// The line of a record. The texts of a record past `MAX_BYTES` lose their middle.
-pub(crate) fn line_of(mut record: Map<String, Value>) -> String {
+pub(crate) fn line_of(mut record: Map<String, Value>, written: Format) -> String {
     let mut line = written(&record);
     if line.len() <= MAX_BYTES {
         return line;
@@ -32,7 +35,7 @@ pub(crate) fn line_of(mut record: Map<String, Value>) -> String {
     line
 }
 
-fn written(record: &Map<String, Value>) -> String {
+pub(crate) fn json(record: &Map<String, Value>) -> String {
     let mut line = serde_json::to_string(record).expect("a record is plain JSON");
     line.push('\n');
     line
