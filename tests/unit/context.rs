@@ -3,28 +3,12 @@
 use dizge_logging::{
     Instrument, LogLevel, LoggingConfig, context, correlation_id_of, debug, error,
 };
-use serde_json::Value;
-use tokio::runtime::Builder;
 use tokio::task::yield_now;
 use uuid::Uuid;
 
-use crate::common::{config, output_of, record_of};
+use crate::common::{config, record_of, records_of, run};
 
 const ID: &str = "01a2c406-60b2-72cb-86dd-a1b8642a7d35";
-
-fn records_of(log: impl FnOnce()) -> Vec<Value> {
-    output_of(&config(), log)
-        .lines()
-        .map(|line| serde_json::from_str(line).expect("each line is a record"))
-        .collect()
-}
-
-fn run(work: impl Future<Output = ()>) {
-    Builder::new_current_thread()
-        .build()
-        .expect("the runtime starts")
-        .block_on(work);
-}
 
 #[test]
 fn a_record_carries_the_context_it_is_written_in() {

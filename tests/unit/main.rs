@@ -8,5 +8,7 @@ mod level;
 mod line;
 mod record;
 mod redaction;
+#[cfg(feature = "axum")]
+mod request;
 mod switch;
 mod trace;

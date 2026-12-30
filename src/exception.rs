@@ -8,7 +8,7 @@ pub trait ClassifiedError: Error + 'static {
     fn error_type(&self) -> &'static str;
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Clone, Debug, thiserror::Error)]
 #[error("{message}")]
 pub(crate) struct Exception {
     pub(crate) error_type: &'static str,
@@ -18,6 +18,14 @@ pub(crate) struct Exception {
 }
 
 impl Exception {
+    pub(crate) fn classified<E: ClassifiedError>(error: &E) -> Self {
+        Self {
+            error_type: error.error_type(),
+            type_name: Some(type_name::<E>()),
+            ..Self::unclassified(error)
+        }
+    }
+
     pub(crate) fn unclassified(error: &(dyn Error + 'static)) -> Self {
         Self {
             error_type: "_OTHER",
@@ -31,11 +39,7 @@ impl Exception {
 /// `error!("media.resize.failed", exception = exception_of(&error), "Resize failed")`
 #[must_use]
 pub fn exception_of<E: ClassifiedError>(error: &E) -> Box<dyn Error> {
-    Box::new(Exception {
-        error_type: error.error_type(),
-        type_name: Some(type_name::<E>()),
-        ..Exception::unclassified(error)
-    })
+    Box::new(Exception::classified(error))
 }
 
 fn chain_of(error: &(dyn Error + 'static)) -> Option<String> {

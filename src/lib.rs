@@ -11,6 +11,8 @@ mod macros;
 mod panic_hook;
 mod record;
 mod redaction;
+#[cfg(feature = "axum")]
+mod request;
 mod switch;
 mod trace;
 
@@ -19,6 +21,8 @@ pub use context::correlation_id_of;
 pub use exception::{ClassifiedError, exception_of};
 pub use layer::{JsonLayer, json_layer};
 pub use level::{InvalidLogLevel, LogLevel};
+#[cfg(feature = "axum")]
+pub use request::{failure_response, log_request};
 pub use switch::LevelSwitch;
 pub use tracing::Instrument;
 
