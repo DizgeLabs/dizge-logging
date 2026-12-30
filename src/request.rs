@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 use std::thread;
 use std::time::Instant;
 
-use axum::extract::{ConnectInfo, MatchedPath, Request};
+use axum::extract::{ConnectInfo, MatchedPath, OriginalUri, Request};
 use axum::http::{Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
@@ -16,6 +16,7 @@ use tracing::{Instrument, Span, info_span};
 
 use crate::exception::Exception;
 use crate::propagation::CORRELATION_ID;
+use crate::redaction::{REDACTED, is_secret};
 use crate::{ClassifiedError, context, correlation_id_of, error, info, warn};
 
 const PROBES: [&str; 2] = ["/healthz", "/metrics"];
@@ -39,7 +40,7 @@ impl Summary {
             route: extensions
                 .get::<MatchedPath>()
                 .map(|route| route.as_str().into()),
-            path: request.uri().path().into(),
+            path: path_of(request),
             client: extensions
                 .get::<ConnectInfo<SocketAddr>>()
                 .map(|client| client.ip().to_string()),
@@ -115,6 +116,29 @@ pub async fn log_request(request: Request, next: Next) -> Response {
     }
     .instrument(span)
     .await
+}
+
+/// The path as the client wrote it, but `/reset/[redacted]` for the route `/reset/{token}`.
+fn path_of(request: &Request) -> String {
+    let extensions = request.extensions();
+    // A nested router sees a shorter path than the route it belongs to.
+    let original = extensions.get::<OriginalUri>();
+    let path = original.map_or(request.uri(), |uri| &uri.0).path();
+    let Some(route) = extensions.get::<MatchedPath>() else {
+        return path.into();
+    };
+
+    let mut patterns = route.as_str().split('/');
+    let mut pattern = "";
+    let segments = path.split('/').map(|segment| {
+        // `{*rest}`, always the last one, stands for all segments that are left.
+        pattern = patterns.next().unwrap_or(pattern);
+        match pattern.split_once('{') {
+            Some((_, name)) if is_secret(name.trim_end_matches('}')) => REDACTED,
+            _ => segment,
+        }
+    });
+    segments.collect::<Vec<_>>().join("/")
 }
 
 /// The OpenTelemetry span of the request, a child of the one in its `traceparent`.

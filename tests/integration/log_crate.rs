@@ -70,3 +70,10 @@ fn a_service_with_another_logger_does_not_start() {
     assert_eq!(String::from_utf8_lossy(&output.stdout), "");
     assert!(String::from_utf8_lossy(&output.stderr).contains("AlreadyConfigured"));
 }
+
+#[test]
+fn a_refused_configuration_installs_no_logger() {
+    let output = run_service("INFO", &["other-subscriber"]);
+
+    assert!(output.status.success(), "{output:?}");
+}

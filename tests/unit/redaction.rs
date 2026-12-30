@@ -1,5 +1,6 @@
 //! Credentials stay out of a record.
 
+use std::error::Error;
 use std::io;
 
 use dizge_logging::{context, debug, error};
@@ -13,6 +14,7 @@ fn a_field_with_a_secret_name_loses_its_value_whatever_its_type() {
             password = "hunter2",
             db_password = "hunter2",
             storage.api_key = "hunter2",
+            api.key = "hunter2",
             accessToken = "hunter2",
             http.request.header.authorization = "hunter2",
             pin = 1234,
@@ -24,12 +26,25 @@ fn a_field_with_a_secret_name_loses_its_value_whatever_its_type() {
         "password",
         "db_password",
         "storage.api_key",
+        "api.key",
         "accessToken",
         "http.request.header.authorization",
         "pin",
     ] {
         assert_eq!(record[name], "[redacted]", "{name}");
     }
+}
+
+#[test]
+fn an_error_in_a_field_with_a_secret_name_leaves_nothing_behind() {
+    let error = io::Error::other("hunter2");
+
+    let line = output_of(&config(), || {
+        debug!(db_password = &error as &dyn Error, "m");
+    });
+
+    assert!(line.contains(r#""db_password":"[redacted]""#), "{line}");
+    assert!(!line.contains("hunter2"), "{line}");
 }
 
 #[test]
@@ -70,6 +85,11 @@ fn a_text_loses_its_credentials_and_keeps_the_rest() {
             "sent Bearer [redacted] twice",
         ),
         (
+            "sent Bearer abc1=, then left",
+            "sent Bearer [redacted], then left",
+        ),
+        ("no Bearer token given", "no Bearer token given"),
+        (
             "jwt eyJhbGciOi.eyJzdWIi.SflK-x expired",
             "jwt [redacted] expired",
         ),
@@ -99,6 +119,7 @@ fn every_secret_name_is_known_however_it_is_written() {
     for name in [
         "X-Api-Key",
         "apiKey",
+        "api.key",
         "AWS_SECRET_ACCESS_KEY",
         "private_key",
         "session_id",

@@ -79,8 +79,8 @@ fn a_field_keeps_its_dotted_name_and_its_type() {
     assert_eq!(
         events,
         [concat!(
-            r#"INFO media.upload.rejected message="Upload rejected" "#,
-            r#"image.id="104233" error.type="unsupported_format" duration_ms=842 retried=false"#,
+            r#"INFO media.upload.rejected image.id="104233" error.type="unsupported_format" "#,
+            r#"duration_ms=842 retried=false message="Upload rejected""#,
         )]
     );
 }
@@ -98,7 +98,7 @@ fn a_field_without_a_value_is_left_out() {
 
     assert_eq!(
         events,
-        [r#"INFO media.image.resized message="m" user.id="7""#]
+        [r#"INFO media.image.resized user.id="7" message="m""#]
     );
 }
 
@@ -113,7 +113,7 @@ fn debug_and_trace_need_no_event_name() {
         events,
         [
             r#"DEBUG message="Storage selected""#,
-            r#"TRACE message="Storage probed" attempt=2"#
+            r#"TRACE attempt=2 message="Storage probed""#
         ]
     );
 }

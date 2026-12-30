@@ -58,11 +58,12 @@ macro_rules! __event {
         $crate::_private::tracing::event!(
             $(name: $crate::_private::event_name($name),)?
             $crate::_private::tracing::Level::$level,
+            $($($key).+ = $value,)*
+            // The last one, so that no field of the caller replaces it.
             message = {
                 const MESSAGE: &str = $crate::_private::fixed_message($message);
                 MESSAGE
             },
-            $($($key).+ = $value,)*
         )
     };
 }

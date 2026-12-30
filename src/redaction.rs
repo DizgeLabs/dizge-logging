@@ -5,10 +5,10 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::Value;
 
-const REDACTED: &str = "[redacted]";
+pub(crate) const REDACTED: &str = "[redacted]";
 
-/// The end of a name that holds a secret: `db_password`, `accessToken`, `x-api-key`.
-const SECRET_NAME: &str = r"(?i:api[-_]?key|access[-_]?key|private[-_]?key|session[-_]?id|password[-_]?hash|authorization|cookie|otp|passphrase|passwd|password|pin|pwd|secret|token)";
+/// The end of a name that holds a secret: `db_password`, `accessToken`, `x-api-key`, `api.key`.
+const SECRET_NAME: &str = r"(?i:api[-_.]?key|access[-_.]?key|private[-_.]?key|session[-_.]?id|password[-_.]?hash|authorization|cookie|otp|passphrase|passwd|password|pin|pwd|secret|token)";
 
 static SECRET_FIELD: LazyLock<Regex> = LazyLock::new(|| regex(&format!("{SECRET_NAME}$")));
 
@@ -19,8 +19,8 @@ static CREDENTIALS: LazyLock<[Regex; 5]> = LazyLock::new(|| {
         regex(r"(://)[^/?#\s]*@"),
         // Authorization: Basic dXNlcjpwYXNz
         regex(r#"((?i:authorization|cookie)[\\"']*\s*[=:]\s*[\\"']*)[^\\"'\r\n]+"#),
-        // Bearer 2YotnFZFEjr1zCsicMWpAA
-        regex(r"((?i:bearer)\s+)[\w.~+/-]{16,}=*"),
+        // Bearer 2YotnFZFEjr1zCsicMWpAA, and a short one if it has a digit: not "Bearer token".
+        regex(r"((?i:bearer)\s+)(?:[\w.~+/-]{16,}|[a-zA-Z_.~+/-]*\d[\w.~+/-]*)=*"),
         regex(r"()eyJ[\w-]+\.[\w-]+\.[\w-]*"),
         // token=abc
         regex(&format!(
@@ -37,10 +37,14 @@ static CREDENTIALS: LazyLock<[Regex; 5]> = LazyLock::new(|| {
     ]
 });
 
+pub(crate) fn is_secret(name: &str) -> bool {
+    SECRET_FIELD.is_match(name)
+}
+
 /// What a record keeps of a value.
 pub(crate) fn redacted(name: &str, value: Value) -> Value {
     match value {
-        _ if SECRET_FIELD.is_match(name) => REDACTED.into(),
+        _ if is_secret(name) => REDACTED.into(),
         Value::String(text) => without_credentials(text).into(),
         value => value,
     }

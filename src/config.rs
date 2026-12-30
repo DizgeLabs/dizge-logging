@@ -1,7 +1,8 @@
 use std::io::{self, IsTerminal};
 
-use tracing::Subscriber;
-use tracing::subscriber::set_global_default;
+use tracing::dispatcher::get_default;
+use tracing::subscriber::{NoSubscriber, set_global_default};
+use tracing::{Dispatch, Subscriber};
 use tracing_subscriber::filter::filter_fn;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::registry::LookupSpan;
@@ -67,6 +68,11 @@ fn install<S>(config: &LoggingConfig, subscriber: S) -> Result<LevelSwitch, Alre
 where
     S: Subscriber + for<'a> LookupSpan<'a> + Send + Sync,
 {
+    // Asked first: the logger of the `log` crate, once installed, cannot be taken back.
+    if !get_default(Dispatch::is::<NoSubscriber>) {
+        return Err(AlreadyConfigured);
+    }
+
     let mut layer = json_layer(config, io::stdout());
     if config.environment == Environment::Development && io::stdout().is_terminal() {
         layer.inner_mut().format = readable;

@@ -12,9 +12,17 @@ use tracing_log::NormalizeEvent;
 
 use crate::event::is_event_name;
 use crate::exception::Exception;
-use crate::redaction::redacted;
+use crate::redaction::{is_secret, redacted};
 use crate::trace::active_span;
 use crate::{LogLevel, LoggingConfig};
+
+/// The fields that only the library fills: what a caller writes under these names is dropped.
+const OF_THE_LIBRARY: &[&str] = &[
+    "logging.truncated",
+    "otel.event.name",
+    "span_id",
+    "trace_id",
+];
 
 /// The fields that `tracing_log` adds to an event of the `log` crate.
 const OF_THE_LOG_CRATE: &[&str] = &["log.file", "log.line", "log.module_path", "log.target"];
@@ -86,7 +94,12 @@ impl Visit for Fields {
         self.insert(field.name(), format!("{value:?}"));
     }
 
-    fn record_error(&mut self, _: &Field, value: &(dyn Error + 'static)) {
+    fn record_error(&mut self, field: &Field, value: &(dyn Error + 'static)) {
+        if is_secret(field.name()) {
+            // As an exception it would leave under names that hold no secret.
+            self.insert(field.name(), value.to_string());
+            return;
+        }
         match value.downcast_ref::<Exception>() {
             Some(exception) => self.insert_exception(exception),
             None => self.insert_exception(&Exception::unclassified(value)),
@@ -114,6 +127,9 @@ pub(crate) fn record_of(
     let mut fields = context;
     event.record(&mut fields);
     let mut record = fields.0;
+    for name in OF_THE_LIBRARY {
+        record.remove(*name);
+    }
     record.entry("message").or_insert(json!(""));
     record.entry("logging.type").or_insert(json!("app"));
 

@@ -2,7 +2,9 @@
 
 use std::sync::mpsc::channel;
 
-use dizge_logging::{Environment, LogLevel, LoggingConfig, debug, error, info, trace, warn};
+use dizge_logging::{
+    Environment, LogLevel, LoggingConfig, context, debug, error, info, trace, warn,
+};
 use jiff::Timestamp;
 use serde_json::json;
 
@@ -34,6 +36,26 @@ fn a_record_carries_the_event_and_the_service() {
     let timestamp = timestamp.as_str().expect("the timestamp is text");
     assert!(timestamp.parse::<Timestamp>().is_ok(), "{timestamp}");
     assert_eq!(timestamp.len(), "2026-03-02T10:30:00.123Z".len());
+}
+
+#[test]
+fn a_caller_cannot_write_what_only_the_library_knows() {
+    let record = record_of(&config(), || {
+        let _request = context!(trace_id = "forged", severity_text = "forged").entered();
+        debug!(
+            message = "forged",
+            timestamp = "forged",
+            service.name = "forged",
+            span_id = "forged",
+            otel.event.name = "forged",
+            otel.scope.name = "forged",
+            logging.truncated = "forged",
+            "Image resized"
+        );
+    });
+
+    assert_eq!(record["message"], "Image resized");
+    assert!(!record.to_string().contains("forged"), "{record}");
 }
 
 #[test]

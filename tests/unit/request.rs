@@ -163,6 +163,38 @@ fn a_failure_without_an_error_is_named_by_its_status() {
 }
 
 #[test]
+fn the_path_hides_a_parameter_with_a_secret_name() {
+    let ok = || get(async || ());
+    let account = Router::new().route("/reset/{token}", ok());
+    let service = Router::new()
+        .route("/{id}/invite-{token}/{size}", ok())
+        .route("/files/{*access_key}", ok())
+        .route("/oauth/token", ok())
+        .nest("/account", account.layer(from_fn(log_request)))
+        .fallback(async || StatusCode::NOT_FOUND);
+    let path_of = |uri: &str| {
+        let service = service.clone().layer(from_fn(log_request));
+        let records = records_of(|| {
+            run(async {
+                let _ = service.oneshot(request(uri)).await;
+            });
+        });
+        let paths = records.iter().map(|record| record["url.path"].clone());
+        paths.collect::<Vec<_>>()
+    };
+
+    assert_eq!(path_of("/5/invite-hunter2/xl"), ["/5/[redacted]/xl"]);
+    assert_eq!(path_of("/files/a/b"), ["/files/[redacted]/[redacted]"]);
+    assert_eq!(path_of("/oauth/token"), ["/oauth/token"]);
+    // Both routers log this one, the inner first.
+    assert_eq!(
+        path_of("/account/reset/hunter2"),
+        ["/account/reset/[redacted]"; 2]
+    );
+    assert_eq!(path_of("/no/route"), ["/no/route"]);
+}
+
+#[test]
 fn only_a_failed_probe_is_a_record() {
     let records = records_of_a_request(request("/healthz"));
     assert!(records.is_empty(), "{records:?}");
