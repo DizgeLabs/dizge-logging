@@ -11,6 +11,7 @@ use tracing::{Event, Level};
 
 use crate::event::is_event_name;
 use crate::exception::Exception;
+use crate::redaction::redacted;
 use crate::{LogLevel, LoggingConfig};
 
 #[derive(Default)]
@@ -27,22 +28,21 @@ impl Fields {
         self.0.extend(other.0.clone());
     }
 
-    fn insert(&mut self, field: &Field, value: impl Into<Value>) {
-        self.0.insert(field.name().into(), value.into());
+    fn insert(&mut self, name: &str, value: impl Into<Value>) {
+        self.0.insert(name.into(), redacted(name, value.into()));
     }
 
     fn insert_exception(&mut self, exception: &Exception) {
-        let record = &mut self.0;
         // The class a caller writes wins, before or after the error.
-        record
+        self.0
             .entry("error.type")
             .or_insert(json!(exception.error_type));
-        record.insert("exception.message".into(), json!(exception.message));
+        self.insert("exception.message", exception.message.as_str());
         if let Some(name) = exception.type_name {
-            record.insert("exception.type".into(), json!(name));
+            self.insert("exception.type", name);
         }
         if let Some(chain) = &exception.chain {
-            record.insert("exception.stacktrace".into(), json!(chain));
+            self.insert("exception.stacktrace", chain.as_str());
         }
     }
 }
@@ -50,31 +50,31 @@ impl Fields {
 impl Visit for Fields {
     fn record_str(&mut self, field: &Field, value: &str) {
         if !value.is_empty() {
-            self.insert(field, value);
+            self.insert(field.name(), value);
         }
     }
 
     fn record_i64(&mut self, field: &Field, value: i64) {
-        self.insert(field, value);
+        self.insert(field.name(), value);
     }
 
     fn record_u64(&mut self, field: &Field, value: u64) {
-        self.insert(field, value);
+        self.insert(field.name(), value);
     }
 
     fn record_f64(&mut self, field: &Field, value: f64) {
         // JSON has no NaN and no infinity.
         if let Some(number) = Number::from_f64(value) {
-            self.insert(field, number);
+            self.insert(field.name(), number);
         }
     }
 
     fn record_bool(&mut self, field: &Field, value: bool) {
-        self.insert(field, value);
+        self.insert(field.name(), value);
     }
 
     fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
-        self.insert(field, format!("{value:?}"));
+        self.insert(field.name(), format!("{value:?}"));
     }
 
     fn record_error(&mut self, _: &Field, value: &(dyn Error + 'static)) {

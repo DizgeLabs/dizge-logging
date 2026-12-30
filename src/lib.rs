@@ -8,6 +8,7 @@ mod layer;
 mod level;
 mod macros;
 mod record;
+mod redaction;
 mod switch;
 
 pub use config::{AlreadyConfigured, Environment, LoggingConfig, configure};
