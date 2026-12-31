@@ -103,6 +103,33 @@ fn log_failure(failure: &(dyn Error + 'static)) {
 
 If you have a `Box<dyn Error>`, write `exception = &*failure`.
 
+## Work that cannot fail
+
+Some code asks you for an error type that has a class, even if your work never fails. You do not have to
+make one up. Use `Infallible` from the standard library, the type for an error that cannot happen:
+
+```rust
+use std::convert::Infallible;
+
+use dizge_logging::ClassifiedError;
+
+trait Cleanup {
+    type Error: ClassifiedError;
+
+    fn run(&self) -> Result<(), Self::Error>;
+}
+
+struct ForgetThumbnails;
+
+impl Cleanup for ForgetThumbnails {
+    type Error = Infallible;
+
+    fn run(&self) -> Result<(), Infallible> {
+        Ok(())
+    }
+}
+```
+
 ## Panics are logged for you
 
 Rust *panics* when the code meets a mistake it cannot continue from, such as reading past the end of

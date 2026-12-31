@@ -1,5 +1,6 @@
 //! What a record says about an error.
 
+use std::convert::Infallible;
 use std::error::Error;
 use std::io;
 
@@ -113,4 +114,14 @@ fn another_subscriber_reads_the_message_of_the_error() {
     let exception = exception_of(&ResizeError::Unsupported);
 
     assert_eq!(exception.to_string(), "the format is not supported");
+}
+
+#[test]
+fn work_that_cannot_fail_needs_no_error_of_its_own() {
+    fn logged<T, E: ClassifiedError>(done: Result<T, E>) -> Result<T, Box<dyn Error>> {
+        done.map_err(|failure| exception_of(&failure))
+    }
+    let stopped: Result<(), Infallible> = Ok(());
+
+    assert!(logged(stopped).is_ok());
 }

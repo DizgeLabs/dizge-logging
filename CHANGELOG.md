@@ -6,6 +6,13 @@ The groups are those of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 your code begins with **Breaking**. Until version 0.1.0, every new version may contain one, so Cargo
 does not move you to the next version by itself.
 
+## [0.0.2] - 2026-12-31
+
+### Added
+
+- `Infallible` from the standard library works wherever a `ClassifiedError` is asked for. Work that cannot
+  fail no longer needs an error type that you make up.
+
 ## [0.0.1] - 2026-12-30
 
 The first version.
@@ -28,4 +35,5 @@ The first version.
   0.33 of `opentelemetry`.
 - Records of libraries that use the crate `log` have the same form.
 
+[0.0.2]: https://github.com/DizgeLabs/dizge-logging/releases/tag/v0.0.2
 [0.0.1]: https://github.com/DizgeLabs/dizge-logging/releases/tag/v0.0.1

@@ -1,12 +1,22 @@
 //! What a record says about an error.
 
 use std::any::type_name;
+use std::convert::Infallible;
 use std::error::Error;
 
 /// An error that names its own class: `unsupported_format`, `timeout`. Few values, never free text.
 pub trait ClassifiedError: Error + 'static {
     /// The name of the class, written as `error.type`.
     fn error_type(&self) -> &'static str;
+}
+
+/// For work that cannot fail.
+// It is no help for an error without a class, so the compiler does not suggest it.
+#[diagnostic::do_not_recommend]
+impl ClassifiedError for Infallible {
+    fn error_type(&self) -> &'static str {
+        match *self {}
+    }
 }
 
 #[derive(Clone, Debug, thiserror::Error)]
