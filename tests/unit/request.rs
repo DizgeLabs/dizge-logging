@@ -12,7 +12,7 @@ use axum::http::StatusCode;
 use axum::middleware::from_fn;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use dizge_logging::{ClassifiedError, debug, failure_response, log_request};
+use dizge_logging::{ClassifiedError, Instrument, debug, failure_response, log_request};
 use serde_json::Value;
 use tokio::task::yield_now;
 use tower::ServiceExt;
@@ -238,4 +238,23 @@ fn a_request_that_panics_is_a_failed_one() {
     assert_eq!(records[0]["error.type"], "panic");
     assert_eq!(records[0]["severity_text"], "ERROR");
     assert!(records[0]["correlation_id"].is_string());
+}
+
+#[test]
+fn a_request_carries_the_name_of_the_service_it_reaches() {
+    let records = records_of(|| {
+        run(async {
+            let images = dizge_logging::service("images");
+            let _ = service()
+                .oneshot(request("/images/5"))
+                .instrument(images)
+                .await;
+        });
+    });
+
+    assert_eq!(records.len(), 2);
+    for record in records {
+        assert_eq!(record["service.name"], "images");
+        assert!(record["correlation_id"].is_string());
+    }
 }

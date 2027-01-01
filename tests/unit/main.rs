@@ -12,5 +12,6 @@ mod record;
 mod redaction;
 #[cfg(feature = "axum")]
 mod request;
+mod service;
 mod switch;
 mod trace;

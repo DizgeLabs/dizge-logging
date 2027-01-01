@@ -30,6 +30,9 @@ const OF_THE_LOG_CRATE: &[&str] = &["log.file", "log.line", "log.module_path", "
 #[derive(Default)]
 pub(crate) struct Fields(Map<String, Value>);
 
+/// The name that `service` gives to the records inside it.
+pub(crate) struct ServiceName(pub(crate) String);
+
 impl Fields {
     pub(crate) fn of_span(attributes: &Attributes<'_>) -> Self {
         let mut fields = Self::default();
@@ -122,7 +125,7 @@ pub(crate) fn identity_of(config: &LoggingConfig) -> Map<String, Value> {
 pub(crate) fn record_of(
     event: &Event<'_>,
     context: Fields,
-    identity: &Map<String, Value>,
+    identity: Map<String, Value>,
 ) -> Map<String, Value> {
     let mut fields = context;
     event.record(&mut fields);
@@ -155,7 +158,7 @@ pub(crate) fn record_of(
         record.insert("trace_id".into(), json!(span.trace_id().to_string()));
         record.insert("span_id".into(), json!(span.span_id().to_string()));
     }
-    record.extend(identity.clone());
+    record.extend(identity);
     record
 }
 

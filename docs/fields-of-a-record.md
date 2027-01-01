@@ -15,7 +15,7 @@ log tools know. That is why some of them are longer than you would expect.
 | `severity_number` | The level as a number, so that you can search for "`WARN` or above" | `9` |
 | `message` | What happened, for a person | `Image resized` |
 | `otel.scope.name` | The module of the code that wrote it | `media_service::resize` |
-| `service.name` | From `LoggingConfig` | `media-service` |
+| `service.name` | From `LoggingConfig`, unless the program runs [several services](several-services-in-one-program.md) | `media-service` |
 | `service.version` | From `LoggingConfig` | `1.2.0` |
 | `deployment.environment.name` | From `LoggingConfig`: `development`, `test`, `staging` or `production` | `production` |
 | `logging.type` | `app`, unless the record says otherwise | `app` |

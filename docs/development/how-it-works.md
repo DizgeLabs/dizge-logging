@@ -13,7 +13,7 @@ with macros in front of it.
 |---|---|
 | 1. `info!` checks the event name and the message while the caller's code compiles, and hands the entry to `tracing`. | `macros.rs`, `event.rs` |
 | 2. `LevelSwitch` decides whether the level is high enough. | `switch.rs` |
-| 3. `JsonLayer` collects the fields of every `context!` around the call. | `layer.rs`, `context.rs` |
+| 3. `JsonLayer` collects the fields of every `context!` around the call, and the name of the innermost `service`. | `layer.rs`, `context.rs` |
 | 4. The fields of the entry and those of the library are added. Each value is searched for secrets on its way in. | `record.rs`, `redaction.rs`, `exception.rs`, `trace.rs` |
 | 5. The record becomes a line of JSON, and is cut if it is too long. In a terminal it becomes readable text. | `line.rs`, `console.rs` |
 | 6. The layer writes the whole line at once. | `layer.rs` |
@@ -37,6 +37,9 @@ way for a value to enter a record, use that function. Otherwise the value is not
 async work pauses and continues. `context!` uses that and opens a span with a special name. The spans of
 other libraries are not copied into records, because they can hold anything, such as a whole address with
 a password in it. The special spans are in turn not sent to OpenTelemetry.
+
+**`service` opens the same kind of span, under another name.** That is how a name given by `service` is
+told apart from a `service.name` that somebody wrote in a `context!`, which is not used.
 
 **The level answers "sometimes", never "always".** `tracing` asks once for each call in the code whether
 it is interesting, and remembers an "always". There is a catch: `enabled!` asks the same question

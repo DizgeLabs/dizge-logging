@@ -37,10 +37,12 @@ fn a_panic_is_a_record_of_the_request_it_ended() {
         record["code.file.path"],
         "tests/integration/panicking_service.rs"
     );
-    assert_eq!(record["code.line.number"], 19);
+    assert_eq!(record["code.line.number"], 20);
     assert_eq!(record["image.id"], 5);
+    assert_eq!(record["service.name"], "images");
 
     assert_eq!(records[1]["exception.message"], "a panic without a text");
+    assert_eq!(records[1]["service.name"], "media-service");
 }
 
 #[test]

@@ -25,5 +25,6 @@ fn a_record_names_the_span_that_opentelemetry_exports() {
     assert_eq!(failed["trace_id"], exported["resize.trace_id"]);
     assert_eq!(failed["span_id"], exported["resize.span_id"]);
     assert_eq!(failed["image.id"], 5);
+    assert_eq!(failed["service.name"], "images");
     assert_eq!(exported["trace_id"], Value::Null);
 }

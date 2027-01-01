@@ -4,7 +4,7 @@ use std::error::Error;
 use std::panic::panic_any;
 use std::thread;
 
-use dizge_logging::{Environment, LogLevel, LoggingConfig, configure, context};
+use dizge_logging::{Environment, LogLevel, LoggingConfig, configure, context, service};
 
 fn main() -> Result<(), Box<dyn Error>> {
     configure(&LoggingConfig {
@@ -15,6 +15,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     })?;
 
     let request = thread::spawn(|| {
+        let _images = service("images").entered();
         let _request = context!(image.id = 5).entered();
         panic!("no answer from s3://app:hunter2@storage");
     });

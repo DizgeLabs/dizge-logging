@@ -69,6 +69,10 @@ fn a_developer_reads_a_line_without_the_fields_of_every_line() {
             "    caused by: connection refused"
         ]
     );
+    assert_eq!(
+        seen.lines().nth(7).and_then(|line| line.get(13..)),
+        Some(r#" DEBUG Cache emptied [local_service] service.name="images""#)
+    );
     assert!(seen.starts_with(|first: char| first.is_ascii_digit()));
     assert!(!seen.contains('\u{1b}'));
 }
@@ -102,6 +106,6 @@ fn only_a_developer_at_a_terminal_reads_anything_but_json() {
     let piped = started("local_service", "", Stdio::piped()).wait_with_output();
     let piped = piped.expect("the service ends").stdout;
 
-    assert_eq!(records_in(&String::from_utf8_lossy(&piped)), 6);
+    assert_eq!(records_in(&String::from_utf8_lossy(&piped)), 7);
     assert!(records_in(&seen_at_a_terminal("service", "")) > 0);
 }

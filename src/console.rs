@@ -7,14 +7,11 @@ use serde_json::{Map, Value};
 
 /// The fields without a `name=value` of their own.
 const UNNAMED: &[&str] = &[
-    "deployment.environment.name",
     "exception.stacktrace",
     "logging.type",
     "message",
     "otel.event.name",
     "otel.scope.name",
-    "service.name",
-    "service.version",
     "severity_number",
     "severity_text",
     "span_id",
@@ -23,7 +20,9 @@ const UNNAMED: &[&str] = &[
 ];
 
 /// `03:08:56.479Z  INFO Image resized [media.image.resized] image.id=5`
-pub(crate) fn readable(record: &Map<String, Value>) -> String {
+///
+/// What the record says about the service is in it only if it differs from the program.
+pub(crate) fn readable(record: &Map<String, Value>, program: &Map<String, Value>) -> String {
     let text = |name| {
         let value = record.get(name).and_then(Value::as_str);
         value.unwrap_or_default()
@@ -39,7 +38,7 @@ pub(crate) fn readable(record: &Map<String, Value>) -> String {
     let mut line = format!("{time} {level} {message} [{origin}]");
 
     for (name, value) in record {
-        if !UNNAMED.contains(&name.as_str()) {
+        if !UNNAMED.contains(&name.as_str()) && program.get(name) != Some(value) {
             let _ = match value {
                 Value::String(text) => write!(line, " {name}={text:?}"),
                 value => write!(line, " {name}={value}"),

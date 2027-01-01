@@ -3,7 +3,7 @@
 use std::env;
 use std::error::Error;
 
-use dizge_logging::{Environment, LogLevel, LoggingConfig, configure, context, info};
+use dizge_logging::{Environment, LogLevel, LoggingConfig, configure, context, info, service};
 use log::{Level, Log, Metadata, Record};
 use tracing::subscriber::set_global_default;
 use tracing_subscriber::registry;
@@ -40,6 +40,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     configure(&config)?;
 
+    let _images = service("images").entered();
     let _request = context!(image.id = 5).entered();
     log::error!(target: "redis::client", "lost redis://media:hunter2@cache:6379");
     log::info!(target: "rustls::client", "handshake done");

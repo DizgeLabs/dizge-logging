@@ -41,7 +41,7 @@ fn a_record_of_the_log_crate_is_like_any_other() {
             "logging.type": "app",
             "message": "lost redis://[redacted]cache:6379",
             "otel.scope.name": "redis::client",
-            "service.name": "media-service",
+            "service.name": "images",
             "service.version": "1.2.0",
             "severity_number": 17,
             "severity_text": "ERROR",

@@ -4,7 +4,8 @@ use std::error::Error;
 use std::io;
 
 use dizge_logging::{
-    Environment, LogLevel, LoggingConfig, configure_with, context, debug, error, info, trace, warn,
+    Environment, LogLevel, LoggingConfig, configure_with, context, debug, error, info, service,
+    trace, warn,
 };
 use opentelemetry::trace::TracerProvider;
 use opentelemetry_sdk::trace::SdkTracerProvider;
@@ -43,6 +44,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         exception = &cause as &dyn Error,
         "Resize failed"
     );
+    service("images").in_scope(|| debug!("Cache emptied"));
     trace!(detail = "x".repeat(70_000), "Pixels read");
     Ok(())
 }

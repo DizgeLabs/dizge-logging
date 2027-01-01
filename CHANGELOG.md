@@ -6,6 +6,14 @@ The groups are those of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 your code begins with **Breaking**. Until version 0.1.0, every new version may contain one, so Cargo
 does not move you to the next version by itself.
 
+## [0.0.3] - 2027-01-02
+
+### Added
+
+- `service("image-storage")` gives a part of a program its own `service.name`, for programs that
+  [run several services](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/several-services-in-one-program.md)
+  at once. In a terminal, a line shows the name if it is not the one of the program.
+
 ## [0.0.2] - 2026-12-31
 
 ### Added
@@ -35,5 +43,6 @@ The first version.
   0.33 of `opentelemetry`.
 - Records of libraries that use the crate `log` have the same form.
 
+[0.0.3]: https://github.com/DizgeLabs/dizge-logging/releases/tag/v0.0.3
 [0.0.2]: https://github.com/DizgeLabs/dizge-logging/releases/tag/v0.0.2
 [0.0.1]: https://github.com/DizgeLabs/dizge-logging/releases/tag/v0.0.1

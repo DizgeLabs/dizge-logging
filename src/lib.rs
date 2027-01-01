@@ -21,7 +21,7 @@ mod switch;
 mod trace;
 
 pub use config::{AlreadyConfigured, Environment, LoggingConfig, configure, configure_with};
-pub use context::{correlation_id_of, current_correlation_id};
+pub use context::{correlation_id_of, current_correlation_id, service};
 pub use exception::{ClassifiedError, exception_of};
 pub use layer::{JsonLayer, json_layer};
 pub use level::{InvalidLogLevel, LogLevel};
@@ -41,6 +41,8 @@ mod pages {
     struct FollowARequest;
     #[doc = include_str!("../docs/log-http-requests.md")]
     struct LogHttpRequests;
+    #[doc = include_str!("../docs/several-services-in-one-program.md")]
+    struct SeveralServices;
     #[doc = include_str!("../docs/change-the-level.md")]
     struct ChangeTheLevel;
     #[doc = include_str!("../docs/what-is-masked.md")]

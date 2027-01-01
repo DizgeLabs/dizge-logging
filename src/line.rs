@@ -8,18 +8,22 @@ const MAX_BYTES: usize = 65_536;
 
 const CUT: &str = "...[truncated]...";
 
-/// How a record becomes text: `json` or `readable`.
-pub(crate) type Format = fn(&Map<String, Value>) -> String;
+/// How a record becomes text: `json` or `readable`. The second map is the identity of the program.
+pub(crate) type Format = fn(&Map<String, Value>, &Map<String, Value>) -> String;
 
 /// The line of a record. The texts of a record past `MAX_BYTES` lose their middle.
-pub(crate) fn line_of(mut record: Map<String, Value>, written: Format) -> String {
-    let mut line = written(&record);
+pub(crate) fn line_of(
+    mut record: Map<String, Value>,
+    program: &Map<String, Value>,
+    written: Format,
+) -> String {
+    let mut line = written(&record, program);
     if line.len() <= MAX_BYTES {
         return line;
     }
 
     record.insert("logging.truncated".into(), true.into());
-    line = written(&record);
+    line = written(&record, program);
     // Each text keeps 1 KB, unless even that is too much.
     for least in [1024, 0] {
         for name in cutting_order(&record) {
@@ -29,13 +33,13 @@ pub(crate) fn line_of(mut record: Map<String, Value>, written: Format) -> String
             if let Some(Value::String(text)) = record.get_mut(&name) {
                 *text = shortened(text, line.len() - MAX_BYTES, least);
             }
-            line = written(&record);
+            line = written(&record, program);
         }
     }
     line
 }
 
-pub(crate) fn json(record: &Map<String, Value>) -> String {
+pub(crate) fn json(record: &Map<String, Value>, _: &Map<String, Value>) -> String {
     let mut line = serde_json::to_string(record).expect("a record is plain JSON");
     line.push('\n');
     line
