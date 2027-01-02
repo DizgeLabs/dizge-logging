@@ -12,7 +12,9 @@ every service, the later ones only to some.
 4. [Change the level](change-the-level.md): see more or fewer records, without a restart
 5. [What is masked](what-is-masked.md): which secrets are kept out of a record, and which are not
 6. [Send spans to OpenTelemetry](send-spans-to-opentelemetry.md): connect records to a trace
-7. [Fields of a record](fields-of-a-record.md): every field, and the rules for your own
+7. [Several services in one program](several-services-in-one-program.md): each record names its own
+   service
+8. [Fields of a record](fields-of-a-record.md): every field, and the rules for your own
 
 The output on these pages is real, but shortened to the fields the page is about. Every record also
 says when it was written, by which service and at which level.

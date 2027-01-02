@@ -81,10 +81,10 @@ easier to read:
 | Log an error, with the errors that caused it | [Log an error](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/log-an-error.md) |
 | Find all records of one request | [Follow a request](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/follow-a-request.md) |
 | Get one record for each request of an axum service | [Log HTTP requests](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/log-http-requests.md) |
-| Run several services in one program | [Several services in one program](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/several-services-in-one-program.md) |
 | See more or fewer records | [Change the level](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/change-the-level.md) |
 | Know which secrets are found | [What is masked](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/what-is-masked.md) |
 | See how long each step of a request took | [Send spans to OpenTelemetry](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/send-spans-to-opentelemetry.md) |
+| Run several services in one program | [Several services in one program](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/several-services-in-one-program.md) |
 | Know what each field means | [Fields of a record](https://github.com/DizgeLabs/dizge-logging/blob/main/docs/fields-of-a-record.md) |
 
 The folder [`examples`](https://github.com/DizgeLabs/dizge-logging/tree/main/examples) has a small
